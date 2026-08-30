@@ -1,0 +1,1710 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>DE — 05 · Parcours onboarding Deutsch Exam</title>
+  <link rel="stylesheet" href="../../engine/tokens.css" />
+  <script src="../../engine/timeline.js"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <style>
+    /* Iconify base — icones vectorielles Lucide (miroir 1:1 avec l'app Flutter qui utilise lucide_icons) */
+    iconify-icon { display: inline-block; vertical-align: middle; }
+    iconify-icon.i-inline { vertical-align: -0.15em; }
+  </style>
+  <style>
+    /* ============================================================
+       Ep 05 · Demo parcours onboarding — 33.5s @ 60fps
+       Mockups FIDELES au code Flutter reel (colors + widgets ARB)
+       Design tokens : AppColors + AppSizes de l'app Flutter
+       ============================================================ */
+
+    body { background: var(--c-dark); }
+    #stage { background: var(--c-dark); }
+
+    /* -------- Blobs decoratifs -------- */
+    .amb-blob {
+      position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none;
+    }
+    .amb-blob.a { width: 700px; height: 700px; top: -200px; right: -240px; background: var(--c-primary); opacity: 0.08; }
+    .amb-blob.b { width: 600px; height: 600px; bottom: -200px; left: -220px; background: var(--c-info); opacity: 0.06; }
+
+    /* -------- Caption au-dessus du phone -------- */
+    .caption-top {
+      position: absolute;
+      top: 200px; left: 72px; right: 216px;
+      color: var(--c-white);
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 56px;
+      line-height: 1.10;
+      text-align: center;
+      letter-spacing: -0.015em;
+      min-height: 160px;
+    }
+    .caption-top .yellow {
+      background: var(--c-primary);
+      padding: 4px 18px;
+      border-radius: 14px;
+      color: var(--c-dark);
+    }
+    .caption-slot { position: absolute; inset: 0; opacity: 0; }
+
+    /* -------- Phone frame (iPhone-like) -------- */
+    .phone {
+      position: absolute;
+      top: 460px; left: 50%;
+      transform: translateX(-50%);
+      width: 560px; height: 1120px;
+      background: #0A0A0A;
+      border-radius: 68px;
+      padding: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(255,255,255,0.08);
+    }
+    .phone .notch {
+      position: absolute;
+      top: 30px; left: 50%;
+      transform: translateX(-50%);
+      width: 180px; height: 28px;
+      background: #0A0A0A;
+      border-radius: 24px;
+      z-index: 20;
+    }
+    .phone .screen {
+      position: relative;
+      width: 100%; height: 100%;
+      background: var(--c-white);
+      border-radius: 54px;
+      overflow: hidden;
+    }
+    .screen-content {
+      position: absolute; inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* -------- Tap finger indicator -------- */
+    .tap-finger {
+      position: absolute;
+      width: 88px; height: 88px;
+      background: rgba(255, 204, 0, 0.5);
+      border: 4px solid var(--c-primary);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0;
+    }
+
+    /* ============================================================
+       Utilities communes aux ecrans (repro Flutter)
+       ============================================================ */
+    .app-safe-area { padding-top: 60px; }
+    .dm-btn-primary {
+      display: flex; align-items: center; justify-content: center;
+      padding: 22px 24px;
+      background: var(--c-primary);
+      color: var(--c-dark);
+      border-radius: 18px;
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 0 var(--c-primary-shadow);
+      transition: transform 0.15s ease;
+    }
+    .dm-btn-primary.tapped {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 var(--c-primary-shadow);
+    }
+    .dm-btn-ghost {
+      display: flex; align-items: center; justify-content: center;
+      padding: 22px 24px;
+      background: transparent;
+      color: var(--c-dark);
+      border-radius: 18px;
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 2px solid #E5E5E5;
+    }
+    .dm-app-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px 14px;
+    }
+    .dm-app-topbar img { height: 36px; }
+    .dm-app-topbar .actions { display: flex; gap: 14px; align-items: center; }
+    .dm-app-topbar .icon-btn {
+      width: 40px; height: 40px;
+      border-radius: 20px;
+      background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      color: #6B7280;
+      position: relative;
+    }
+    .dm-app-topbar .icon-btn iconify-icon { font-size: 24px; }
+    .dm-app-topbar .badge {
+      position: absolute;
+      top: 4px; right: 4px;
+      width: 16px; height: 16px;
+      background: #FF4B4B;
+      border-radius: 50%;
+      color: white;
+      font-family: 'Inter';
+      font-weight: 900;
+      font-size: 11px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* Bottom nav (5 tabs, avec active pill jaune) */
+    .dm-bottom-nav {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: white;
+      border-top: 1px solid #E5E5E5;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 10px 24px;
+    }
+    .dm-bottom-nav .nav-item {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 4px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      color: #6B7280;
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .dm-bottom-nav .nav-item.active {
+      background: rgba(255, 204, 0, 0.20);
+      border: 1.5px solid var(--c-primary);
+      color: var(--c-dark);
+      box-shadow: 0 2px 0 var(--c-primary-shadow);
+    }
+    .dm-bottom-nav .nav-item .ic {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    /* ============================================================
+       ECRAN 1 : APP STORE (style iOS)
+       ============================================================ */
+    #scr-appstore {
+      background: white;
+      display: flex; flex-direction: column;
+    }
+    #scr-appstore .as-topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 60px 20px 14px;
+      font-family: -apple-system, 'Inter';
+      font-size: 22px;
+      color: #007AFF;
+    }
+    #scr-appstore .as-topbar .title {
+      color: black; font-weight: 700; font-size: 24px;
+    }
+    #scr-appstore .as-app-header {
+      display: flex; gap: 16px; padding: 18px 20px 24px;
+      align-items: center;
+    }
+    #scr-appstore .as-icon {
+      width: 110px; height: 110px;
+      background: var(--c-primary);
+      border-radius: 26px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    #scr-appstore .as-icon img { height: 70px; }
+    #scr-appstore .as-info { flex: 1; }
+    #scr-appstore .as-name {
+      font-family: -apple-system, 'Montserrat';
+      font-weight: 900; font-size: 26px; color: #1A1A1A;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+    #scr-appstore .as-sub {
+      font-family: -apple-system, 'Inter';
+      font-weight: 500; font-size: 17px; color: #666;
+      margin-bottom: 8px;
+    }
+    #scr-appstore .as-install-btn {
+      padding: 8px 24px;
+      background: #007AFF;
+      color: white;
+      border-radius: 999px;
+      font-family: -apple-system, 'Inter';
+      font-weight: 700; font-size: 17px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    #scr-appstore .as-install-btn.tapped {
+      background: #005DBF;
+      transform: scale(0.94);
+    }
+    #scr-appstore .as-stats {
+      display: flex; justify-content: space-around;
+      padding: 14px 20px;
+      border-top: 0.5px solid #E5E5E5;
+      border-bottom: 0.5px solid #E5E5E5;
+    }
+    #scr-appstore .as-stats .stat {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 4px;
+      font-family: -apple-system, 'Inter';
+    }
+    #scr-appstore .as-stats .stat .v {
+      font-weight: 700; font-size: 16px; color: #1A1A1A;
+    }
+    #scr-appstore .as-stats .stat .l {
+      font-weight: 500; font-size: 12px; color: #999;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    #scr-appstore .as-shots {
+      display: flex; gap: 10px;
+      padding: 20px;
+    }
+    #scr-appstore .as-shot {
+      flex: 1;
+      height: 300px;
+      background: linear-gradient(160deg, var(--c-primary) 0%, #E6B800 60%, var(--c-dark) 100%);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 50px;
+    }
+
+    /* ============================================================
+       ECRAN 2 : SPLASH (fond gold + logo centre)
+       ============================================================ */
+    #scr-splash {
+      background: var(--c-primary);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #scr-splash img { height: 260px; }
+
+    /* ============================================================
+       ECRAN 3 : ONBOARDING (image 60% haut + text 40% bas + dots + button)
+       ============================================================ */
+    #scr-onboarding {
+      background: #F8F9FA;
+      display: flex; flex-direction: column;
+    }
+    #scr-onboarding .onb-image {
+      height: 60%;
+      background: linear-gradient(135deg, #FFE066 0%, #FFCC00 50%, #E6B800 100%);
+      border-radius: 0 0 32px 32px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--c-dark);
+      font-size: 190px;
+      position: relative;
+    }
+    #scr-onboarding .onb-skip {
+      position: absolute;
+      top: 70px; right: 20px;
+      padding: 8px 20px;
+      background: rgba(35, 31, 15, 0.6);
+      border-radius: 999px;
+      color: white;
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 15px;
+    }
+    #scr-onboarding .onb-body {
+      flex: 1;
+      padding: 30px 22px 20px;
+      display: flex; flex-direction: column;
+    }
+    #scr-onboarding .onb-title {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 28px;
+      line-height: 1.14;
+      color: var(--c-dark);
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    #scr-onboarding .onb-sub {
+      font-family: 'Inter';
+      font-weight: 500;
+      font-size: 17px;
+      line-height: 1.42;
+      color: #6B7280;
+      text-align: center;
+    }
+    #scr-onboarding .onb-nav {
+      margin-top: auto;
+      display: flex; flex-direction: column;
+      align-items: center; gap: 22px;
+    }
+    #scr-onboarding .onb-dots {
+      display: flex; gap: 6px;
+    }
+    #scr-onboarding .onb-dots .dot {
+      width: 8px; height: 8px;
+      border-radius: 999px;
+      background: #D1D5DB;
+      transition: width 150ms ease, background 150ms ease;
+    }
+    #scr-onboarding .onb-dots .dot.active {
+      width: 24px;
+      background: var(--c-primary);
+    }
+    #scr-onboarding .onb-next {
+      width: 100%;
+    }
+
+    /* ============================================================
+       ECRAN 4 : AUTH (logo + welcome + Google + Apple + legal)
+       ============================================================ */
+    #scr-auth {
+      background: #F8F9FA;
+      padding: 100px 22px 30px;
+      display: flex; flex-direction: column;
+      align-items: center;
+    }
+    #scr-auth .auth-logo {
+      height: 96px; margin-bottom: 40px;
+    }
+    #scr-auth .auth-title {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 34px;
+      color: var(--c-dark);
+      text-align: center;
+      line-height: 1.14;
+      margin-bottom: 12px;
+    }
+    #scr-auth .auth-sub {
+      font-family: 'Inter';
+      font-weight: 500;
+      font-size: 16px;
+      line-height: 1.42;
+      color: #6B7280;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    #scr-auth .auth-btn {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      width: 100%;
+      padding: 20px 20px;
+      border-radius: 14px;
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      transition: transform 0.15s ease;
+    }
+    #scr-auth .auth-btn.google {
+      background: white;
+      color: var(--c-dark);
+      border: 2px solid #E5E5E5;
+      box-shadow: 0 4px 0 #E5E5E5;
+    }
+    #scr-auth .auth-btn.apple {
+      background: #231F0F;
+      color: white;
+      box-shadow: 0 4px 0 #000000;
+    }
+    #scr-auth .auth-btn.tapped {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 #E5E5E5;
+    }
+    #scr-auth .auth-btn .g-icon {
+      width: 26px; height: 26px;
+      background: conic-gradient(#4285F4 0deg 90deg, #EA4335 90deg 180deg, #FBBC05 180deg 270deg, #34A853 270deg 360deg);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white;
+      font-family: 'Arial';
+      font-weight: 900;
+      font-size: 14px;
+    }
+    #scr-auth .auth-btn .apple-icon {
+      font-size: 26px;
+    }
+    #scr-auth .auth-legal {
+      margin-top: auto;
+      font-family: 'Inter';
+      font-weight: 500;
+      font-size: 12px;
+      color: #9CA3AF;
+      text-align: center;
+      line-height: 1.5;
+      padding: 20px 0 8px;
+    }
+    #scr-auth .auth-legal a {
+      color: var(--c-dark);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    /* ============================================================
+       ECRAN 5 : PROFILE SETUP (progress bar + step + content + nav)
+       ============================================================ */
+    #scr-profile {
+      background: #F8F9FA;
+      display: flex; flex-direction: column;
+      padding: 60px 22px 20px;
+    }
+    #scr-profile .prof-back {
+      align-self: flex-start;
+      width: 40px; height: 40px;
+      border: 1.5px solid #E5E5E5;
+      border-radius: 20px;
+      background: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      color: var(--c-dark);
+      margin-bottom: 20px;
+    }
+    #scr-profile .prof-progress {
+      display: flex; gap: 6px;
+      margin-bottom: 32px;
+    }
+    #scr-profile .prof-progress .seg {
+      flex: 1;
+      height: 4px;
+      background: #E5E5E5;
+      border-radius: 999px;
+    }
+    #scr-profile .prof-progress .seg.active {
+      background: var(--c-primary);
+    }
+    #scr-profile .prof-title {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 26px;
+      color: var(--c-dark);
+      line-height: 1.14;
+      margin-bottom: 10px;
+    }
+    #scr-profile .prof-hint {
+      font-family: 'Inter';
+      font-weight: 500;
+      font-size: 14px;
+      color: #6B7280;
+      line-height: 1.44;
+      margin-bottom: 26px;
+    }
+    #scr-profile .prof-content {
+      flex: 1;
+      overflow: hidden;
+    }
+    #scr-profile .prof-nav {
+      display: flex; gap: 12px;
+      margin-top: 20px;
+    }
+    #scr-profile .prof-nav .btn-ghost {
+      flex: 1;
+      padding: 18px;
+      background: transparent;
+      color: var(--c-dark);
+      border: 2px solid #E5E5E5;
+      border-radius: 14px;
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 15px;
+      text-align: center;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    #scr-profile .prof-nav .btn-primary {
+      flex: 2;
+      padding: 18px;
+      background: var(--c-primary);
+      color: var(--c-dark);
+      border-radius: 14px;
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 15px;
+      text-align: center;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 0 var(--c-primary-shadow);
+    }
+
+    /* -- DmInputField repro -- */
+    #scr-profile .dm-input {
+      display: flex; align-items: center; gap: 14px;
+      background: white;
+      border: 2px solid var(--c-primary);
+      border-radius: 14px;
+      padding: 20px 18px;
+      box-shadow: 0 4px 0 rgba(255, 204, 0, 0.3);
+    }
+    #scr-profile .dm-input .icon {
+      font-size: 22px; color: #6B7280;
+    }
+    #scr-profile .dm-input-label {
+      font-family: 'Inter';
+      font-weight: 800;
+      font-size: 12px;
+      color: #6B7280;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    #scr-profile .dm-input .txt {
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--c-dark);
+      flex: 1;
+    }
+    #scr-profile .dm-input .checkmark {
+      color: var(--c-success);
+      font-size: 22px;
+    }
+
+    /* -- Avatar picker (step 2) -- */
+    #scr-profile .avatar-block {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 20px 0;
+    }
+    #scr-profile .avatar-picker {
+      position: relative;
+      width: 150px; height: 150px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--c-info) 0%, var(--c-primary) 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 78px;
+      margin-bottom: 18px;
+    }
+    #scr-profile .avatar-picker .cam-badge {
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: var(--c-primary);
+      border: 3px solid #F8F9FA;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 3px 0 var(--c-primary-shadow);
+    }
+    #scr-profile .avatar-block .change-btn {
+      padding: 10px 22px;
+      background: transparent;
+      color: var(--c-dark);
+      border: 2px solid #E5E5E5;
+      border-radius: 999px;
+      font-family: 'Inter';
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    /* -- CEFR level cards (step 4) -- */
+    #scr-profile .level-list {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    #scr-profile .level-card {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px;
+      background: white;
+      border: 2px solid #E5E5E5;
+      border-radius: 14px;
+    }
+    #scr-profile .level-card.selected {
+      border-color: var(--c-primary);
+      background: rgba(255, 204, 0, 0.10);
+      box-shadow: 0 3px 0 var(--c-primary-shadow);
+    }
+    #scr-profile .level-card .lc-icon {
+      width: 44px; height: 44px;
+      background: rgba(255, 204, 0, 0.15);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    #scr-profile .level-card .lc-txt { flex: 1; }
+    #scr-profile .level-card .lc-code {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 18px;
+      color: var(--c-dark);
+    }
+    #scr-profile .level-card .lc-desc {
+      font-family: 'Inter';
+      font-weight: 500;
+      font-size: 12px;
+      color: #6B7280;
+    }
+    #scr-profile .level-card .lc-check {
+      color: var(--c-primary);
+      font-size: 22px;
+    }
+
+    /* -- Preview card (step 5) -- */
+    #scr-profile .preview-card {
+      background: white;
+      border: 1.5px solid #E5E5E5;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    #scr-profile .preview-card .row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px 0;
+    }
+    #scr-profile .preview-card .row + .row {
+      border-top: 1px solid #F3F4F6;
+    }
+    #scr-profile .preview-card .r-icon {
+      font-size: 22px; color: #6B7280;
+    }
+    #scr-profile .preview-card .r-label {
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 11px;
+      color: #6B7280;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    #scr-profile .preview-card .r-value {
+      font-family: 'Inter';
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--c-dark);
+    }
+
+    /* ============================================================
+       ECRAN 6 : RETENTION (welcome modal + result)
+       ============================================================ */
+    #scr-retention {
+      background: white;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 22px 30px;
+      text-align: center;
+    }
+    #scr-retention .ret-avatar {
+      width: 108px; height: 108px;
+      background: rgba(255, 204, 0, 0.20);
+      border-radius: 54px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 22px;
+    }
+    #scr-retention .ret-avatar img { height: 70px; }
+    #scr-retention .ret-greeting {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 30px;
+      color: var(--c-dark);
+      margin-bottom: 12px;
+    }
+    #scr-retention .ret-body {
+      font-family: 'Inter';
+      font-weight: 500;
+      font-size: 16px;
+      color: #6B7280;
+      line-height: 1.44;
+      margin-bottom: 28px;
+      padding: 0 10px;
+    }
+    #scr-retention .ret-modules {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      justify-content: center;
+      margin-bottom: 26px;
+    }
+    #scr-retention .ret-mod-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: 'Inter';
+      font-weight: 800;
+      font-size: 12px;
+    }
+    #scr-retention .ret-mod-badge.lesen { background: rgba(139, 92, 246, 0.15); color: #7C3AED; }
+    #scr-retention .ret-mod-badge.horen { background: rgba(28, 176, 246, 0.15); color: #1899D6; }
+    #scr-retention .ret-mod-badge.sprachbausteine { background: rgba(13, 148, 136, 0.15); color: #0F766E; }
+    #scr-retention .ret-mod-badge.schreiben { background: rgba(88, 204, 2, 0.15); color: #46A302; }
+    #scr-retention .ret-mod-badge.sprechen { background: rgba(249, 115, 22, 0.15); color: #EA580C; }
+    #scr-retention .ret-info {
+      display: flex; gap: 20px;
+      justify-content: center;
+      margin-bottom: 28px;
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 14px;
+      color: #6B7280;
+    }
+    #scr-retention .ret-info .item {
+      display: flex; align-items: center; gap: 6px;
+    }
+    #scr-retention .ret-actions {
+      width: 100%;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    #scr-retention .ret-actions .btn-p {
+      padding: 18px;
+      background: var(--c-primary);
+      color: var(--c-dark);
+      border-radius: 14px;
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 0 var(--c-primary-shadow);
+    }
+    #scr-retention .ret-actions .btn-g {
+      padding: 14px;
+      background: transparent;
+      color: #6B7280;
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* Level result badge (shows on top of welcome modal after diagnostic completes) */
+    #scr-retention .lvl-anchor {
+      position: absolute;
+      left: 0; right: 0;
+      bottom: 32px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 20;
+    }
+    #scr-retention .level-result {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 24px;
+      background: var(--c-success);
+      color: white;
+      border-radius: 16px;
+      box-shadow: 0 6px 0 var(--c-success-shadow);
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 24px;
+      opacity: 0;
+      white-space: nowrap;
+    }
+    #scr-retention .level-result .lvl-emoji { font-size: 26px; }
+
+    /* ============================================================
+       ECRAN 7 : HOME DASHBOARD
+       ============================================================ */
+    #scr-home {
+      background: #F8F9FA;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    #scr-home .home-content {
+      flex: 1;
+      overflow: hidden;
+      padding: 60px 18px 90px;
+    }
+    /* Greeting */
+    #scr-home .greeting {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 26px;
+      color: var(--c-dark);
+      margin-bottom: 6px;
+    }
+    /* Rank / streak inline */
+    #scr-home .rank-row {
+      display: flex; gap: 8px; margin-bottom: 18px;
+    }
+    #scr-home .rank-card {
+      flex: 1;
+      display: flex; align-items: center; gap: 10px;
+      background: white;
+      border: 1.5px solid #E5E5E5;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    #scr-home .rank-card .medal {
+      width: 36px; height: 36px;
+      background: var(--c-primary);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    #scr-home .rank-card .r-l {
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 11px;
+      color: #6B7280;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    #scr-home .rank-card .r-v {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--c-dark);
+    }
+    #scr-home .streak-card {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px;
+      background: rgba(249, 115, 22, 0.15);
+      border-radius: 14px;
+      font-family: 'Inter';
+      font-weight: 900;
+      font-size: 14px;
+      color: #C2410C;
+    }
+
+    /* Module grid 2x2 - couleurs EXACTES du code Flutter */
+    #scr-home .modules {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    #scr-home .mod-card {
+      padding: 26px 16px;
+      border-radius: 18px;
+      color: white;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s ease;
+      min-height: 110px;
+    }
+    /* Colors from AppColors : moduleSprechen=#F97316, success=#58CC02, moduleLesen=#8B5CF6, info=#1CB0F6 */
+    #scr-home .mod-card.sprechen { background: #F97316; box-shadow: 0 4px 0 #D96218; }
+    #scr-home .mod-card.schreiben { background: #58CC02; box-shadow: 0 4px 0 #46A302; }
+    #scr-home .mod-card.lesen { background: #8B5CF6; box-shadow: 0 4px 0 #6D28D9; }
+    #scr-home .mod-card.horen { background: #1CB0F6; box-shadow: 0 4px 0 #1899D6; }
+    #scr-home .mod-card.tapped {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 currentColor !important;
+    }
+    #scr-home .mod-card .icon {
+      font-size: 32px;
+    }
+    #scr-home .mod-card .label {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+    }
+
+    #scr-home .section-title {
+      font-family: 'Inter';
+      font-weight: 900;
+      font-size: 12px;
+      color: #6B7280;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    #scr-home .goal-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px;
+      background: white;
+      border: 1px solid #E5E5E5;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--c-dark);
+    }
+    #scr-home .goal-item .count {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 14px;
+      color: var(--c-primary-shadow);
+    }
+
+    /* Confetti burst container */
+    #scr-home .home-confetti {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 15;
+    }
+
+    /* ============================================================
+       ECRAN 8 : EXERCISE BRIEFING
+       ============================================================ */
+    #scr-exercise {
+      background: #F8F9FA;
+      display: flex; flex-direction: column;
+      padding: 60px 20px 20px;
+    }
+    #scr-exercise .ex-topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px;
+    }
+    #scr-exercise .ex-close {
+      width: 40px; height: 40px;
+      background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      color: var(--c-dark);
+    }
+    #scr-exercise .ex-teil-count {
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 15px;
+      color: #6B7280;
+    }
+    #scr-exercise .ex-teil-badge {
+      align-self: center;
+      display: inline-block;
+      padding: 10px 24px;
+      background: rgba(255, 204, 0, 0.15);
+      color: var(--c-dark);
+      border-radius: 999px;
+      font-family: 'Inter';
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    #scr-exercise .ex-title {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 28px;
+      color: var(--c-dark);
+      text-align: center;
+      line-height: 1.14;
+      margin-bottom: 24px;
+    }
+    #scr-exercise .ex-chips {
+      display: flex; justify-content: center; gap: 8px;
+      margin-bottom: 22px;
+    }
+    #scr-exercise .ex-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px;
+      background: #F3F4F6;
+      border-radius: 999px;
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--c-dark);
+    }
+    #scr-exercise .ex-chip .ic { font-size: 15px; color: #6B7280; }
+
+    #scr-exercise .ex-instr {
+      background: #F9FAFB;
+      border: 1.5px solid #E5E5E5;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    #scr-exercise .ex-instr .head {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px;
+      background: #F3F4F6;
+      border-bottom: 1.5px solid #E5E5E5;
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 13px;
+      color: #6B7280;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    #scr-exercise .ex-instr .body {
+      padding: 16px;
+    }
+    #scr-exercise .ex-instr .body .lbl-de {
+      font-family: 'Inter';
+      font-weight: 900;
+      font-size: 12px;
+      color: var(--c-dark);
+      margin-bottom: 6px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    #scr-exercise .ex-instr .body .txt-de {
+      font-family: 'Inter';
+      font-weight: 500;
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.44;
+      margin-bottom: 12px;
+    }
+    #scr-exercise .ex-instr .body .lbl-fr {
+      font-family: 'Inter';
+      font-weight: 900;
+      font-size: 11px;
+      color: #6B7280;
+      margin-bottom: 4px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    #scr-exercise .ex-instr .body .txt-fr {
+      font-family: 'Inter';
+      font-weight: 500;
+      font-style: italic;
+      font-size: 13px;
+      color: #6B7280;
+      line-height: 1.42;
+    }
+
+    #scr-exercise .ex-start {
+      margin-top: auto;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 20px;
+      background: var(--c-primary);
+      color: var(--c-dark);
+      border-radius: 16px;
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 0 var(--c-primary-shadow);
+      transition: transform 0.15s ease;
+    }
+    #scr-exercise .ex-start.tapped {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 var(--c-primary-shadow);
+    }
+    #scr-exercise .ex-start .play-ic { font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="amb-blob a"></div>
+    <div class="amb-blob b"></div>
+
+    <!-- Caption au-dessus du phone (change par scene) -->
+    <div class="caption-top">
+      <div class="caption-slot" id="cap-hook">Ton parcours <span class="yellow">Deutsch Exam</span> en 40 secondes</div>
+      <div class="caption-slot" id="cap-download">1. Télécharge sur ton store</div>
+      <div class="caption-slot" id="cap-splash">2. Ouvre l'app + onboarding</div>
+      <div class="caption-slot" id="cap-auth">3. Connexion en un tap</div>
+      <div class="caption-slot" id="cap-profile">4. Ton profil en 5 étapes</div>
+      <div class="caption-slot" id="cap-retention">5. Diagnostic personnalisé</div>
+      <div class="caption-slot" id="cap-home">6. Bienvenue sur ton dashboard</div>
+      <div class="caption-slot" id="cap-exercise">7. Ton premier exercice</div>
+      <div class="caption-slot" id="cap-cta">Télécharge <span class="yellow">Deutsch Exam</span></div>
+    </div>
+
+    <!-- Preload cache Iconify : force le fetch de toutes les icones utilisees plus tard via innerHTML dynamique -->
+    <div aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">
+      <iconify-icon icon="lucide:user"></iconify-icon>
+      <iconify-icon icon="lucide:user-round"></iconify-icon>
+      <iconify-icon icon="lucide:check"></iconify-icon>
+      <iconify-icon icon="lucide:camera"></iconify-icon>
+      <iconify-icon icon="lucide:phone"></iconify-icon>
+      <iconify-icon icon="lucide:smartphone"></iconify-icon>
+      <iconify-icon icon="lucide:graduation-cap"></iconify-icon>
+      <iconify-icon icon="lucide:sprout"></iconify-icon>
+      <iconify-icon icon="lucide:leaf"></iconify-icon>
+      <iconify-icon icon="lucide:trees"></iconify-icon>
+      <iconify-icon icon="lucide:tree-deciduous"></iconify-icon>
+      <iconify-icon icon="lucide:mountain"></iconify-icon>
+      <iconify-icon icon="lucide:target"></iconify-icon>
+      <iconify-icon icon="lucide:mic"></iconify-icon>
+      <iconify-icon icon="lucide:book-open"></iconify-icon>
+      <iconify-icon icon="lucide:book-open-text"></iconify-icon>
+      <iconify-icon icon="lucide:book-marked"></iconify-icon>
+      <iconify-icon icon="lucide:headphones"></iconify-icon>
+      <iconify-icon icon="lucide:puzzle"></iconify-icon>
+      <iconify-icon icon="lucide:pencil-line"></iconify-icon>
+      <iconify-icon icon="lucide:pen-tool"></iconify-icon>
+      <iconify-icon icon="lucide:trophy"></iconify-icon>
+      <iconify-icon icon="lucide:bot"></iconify-icon>
+      <iconify-icon icon="lucide:home"></iconify-icon>
+      <iconify-icon icon="lucide:bell"></iconify-icon>
+      <iconify-icon icon="lucide:flame"></iconify-icon>
+      <iconify-icon icon="lucide:layers"></iconify-icon>
+      <iconify-icon icon="lucide:clock"></iconify-icon>
+      <iconify-icon icon="lucide:bar-chart-3"></iconify-icon>
+      <iconify-icon icon="lucide:list-checks"></iconify-icon>
+      <iconify-icon icon="lucide:star"></iconify-icon>
+      <iconify-icon icon="lucide:play"></iconify-icon>
+      <iconify-icon icon="lucide:x"></iconify-icon>
+      <iconify-icon icon="lucide:info"></iconify-icon>
+      <iconify-icon icon="lucide:search"></iconify-icon>
+      <iconify-icon icon="mdi:star"></iconify-icon>
+    </div>
+
+    <!-- Phone frame persistent -->
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+
+        <!-- ============= 1 : APP STORE (iOS style) ============= -->
+        <section class="screen-content" id="scr-appstore">
+          <div class="as-topbar">
+            <span>‹ Aujourd'hui</span>
+            <span class="title">Deutsch Exam</span>
+            <span><iconify-icon icon="lucide:search" width="22" style="color:#007AFF"></iconify-icon></span>
+          </div>
+          <div class="as-app-header">
+            <div class="as-icon"><img src="../../../assets/logo_no_bg.png" alt="Deutsch Exam" /></div>
+            <div class="as-info">
+              <div class="as-name">Deutsch Exam</div>
+              <div class="as-sub">Prépa Goethe · TELC · ÖSD</div>
+              <div style="color:#FF9500;font-family:-apple-system,Inter;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:2px;">
+                <iconify-icon icon="mdi:star" width="16" style="color:#FF9500"></iconify-icon>
+                <iconify-icon icon="mdi:star" width="16" style="color:#FF9500"></iconify-icon>
+                <iconify-icon icon="mdi:star" width="16" style="color:#FF9500"></iconify-icon>
+                <iconify-icon icon="mdi:star" width="16" style="color:#FF9500"></iconify-icon>
+                <iconify-icon icon="mdi:star" width="16" style="color:#FF9500"></iconify-icon>
+                <span style="margin-left:6px;">4,9 (487)</span>
+              </div>
+            </div>
+            <div class="as-install-btn" id="btn-install">OBTENIR</div>
+          </div>
+          <div class="as-stats">
+            <div class="stat"><div class="v" style="display:inline-flex;align-items:center;gap:3px;">4,9 <iconify-icon icon="mdi:star" width="14" style="color:#FF9500"></iconify-icon></div><div class="l">487 notes</div></div>
+            <div class="stat"><div class="v">#1</div><div class="l">Éducation</div></div>
+            <div class="stat"><div class="v">FR</div><div class="l">Français</div></div>
+          </div>
+          <div class="as-shots">
+            <div class="as-shot"><iconify-icon icon="lucide:book-open-text" width="70" style="color:var(--c-dark)"></iconify-icon></div>
+            <div class="as-shot"><iconify-icon icon="lucide:mic" width="70" style="color:var(--c-dark)"></iconify-icon></div>
+            <div class="as-shot"><iconify-icon icon="lucide:trophy" width="70" style="color:var(--c-dark)"></iconify-icon></div>
+          </div>
+        </section>
+
+        <!-- ============= 2 : SPLASH ============= -->
+        <section class="screen-content" id="scr-splash">
+          <img src="../../../assets/logo_no_bg.png" alt="Deutsch Exam" />
+        </section>
+
+        <!-- ============= 3 : ONBOARDING ============= -->
+        <section class="screen-content" id="scr-onboarding">
+          <div class="onb-image" id="onb-image"><iconify-icon icon="lucide:book-open-text" width="190" style="color:var(--c-dark)"></iconify-icon></div>
+          <div class="onb-skip">Passer</div>
+          <div class="onb-body">
+            <div class="onb-title" id="onb-title">Entraîne-toi sur les vrais formats d'examen</div>
+            <div class="onb-sub" id="onb-sub">Goethe-Institut, ÖSD ou TELC — chaque exercice reproduit le format officiel.</div>
+            <div class="onb-nav">
+              <div class="onb-dots" id="onb-dots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+              </div>
+              <div class="onb-next dm-btn-primary">SUIVANT</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= 4 : AUTH ============= -->
+        <section class="screen-content" id="scr-auth">
+          <img class="auth-logo" src="../../../assets/logo_no_bg.png" alt="Deutsch Exam" />
+          <div class="auth-title">Bienvenue sur<br />Deutsch Exam</div>
+          <div class="auth-sub">Authentifie-toi pour accéder à ton espace d'entraînement et suivre ta progression.</div>
+          <div class="auth-btn google" id="btn-google">
+            <span class="g-icon">G</span>
+            <span>Continuer avec Google</span>
+          </div>
+          <div class="auth-btn apple">
+            <span class="apple-icon"></span>
+            <span>Continuer avec Apple</span>
+          </div>
+          <div class="auth-legal">
+            En continuant, j'accepte les <a href="#">Conditions d'utilisation</a><br />
+            et la <a href="#">Politique de confidentialité</a>.
+          </div>
+        </section>
+
+        <!-- ============= 5 : PROFILE SETUP ============= -->
+        <section class="screen-content" id="scr-profile">
+          <div class="prof-back">←</div>
+          <div class="prof-progress">
+            <div class="seg active" id="pg-s1"></div>
+            <div class="seg" id="pg-s2"></div>
+            <div class="seg" id="pg-s3"></div>
+            <div class="seg" id="pg-s4"></div>
+            <div class="seg" id="pg-s5"></div>
+          </div>
+          <div class="prof-title" id="prof-title">Comment t'appelles-tu ?</div>
+          <div class="prof-hint" id="prof-hint">Les autres étudiants verront ce nom dans le classement.</div>
+          <div class="prof-content" id="prof-content">
+            <div class="dm-input-label">NOM COMPLET</div>
+            <div class="dm-input">
+              <span class="icon"><iconify-icon icon="lucide:user" width="22"></iconify-icon></span>
+              <span class="txt">Dnet Meister</span>
+              <span class="checkmark"><iconify-icon icon="lucide:check" width="22"></iconify-icon></span>
+            </div>
+          </div>
+          <div class="prof-nav">
+            <div class="btn-primary">CONTINUER</div>
+          </div>
+        </section>
+
+        <!-- ============= 6 : RETENTION WELCOME ============= -->
+        <section class="screen-content" id="scr-retention">
+          <div class="ret-avatar">
+            <img src="../../../assets/logo_no_bg.png" alt="Deutsch Exam" />
+          </div>
+          <div class="ret-greeting">Salut Dnet !</div>
+          <div class="ret-body">5 mini-exercices pour te connaître.<br />Après, tout sera adapté à ton niveau.</div>
+          <div class="ret-modules">
+            <div class="ret-mod-badge lesen"><iconify-icon icon="lucide:book-open" width="14"></iconify-icon> Lesen</div>
+            <div class="ret-mod-badge horen"><iconify-icon icon="lucide:headphones" width="14"></iconify-icon> Hören</div>
+            <div class="ret-mod-badge sprachbausteine"><iconify-icon icon="lucide:puzzle" width="14"></iconify-icon> Sprachbausteine</div>
+            <div class="ret-mod-badge schreiben"><iconify-icon icon="lucide:pencil-line" width="14"></iconify-icon> Schreiben</div>
+            <div class="ret-mod-badge sprechen"><iconify-icon icon="lucide:mic" width="14"></iconify-icon> Sprechen</div>
+          </div>
+          <div class="ret-info">
+            <div class="item"><iconify-icon icon="lucide:clock" width="15" style="color:#6B7280"></iconify-icon> Environ 3 min</div>
+            <div class="item"><iconify-icon icon="lucide:bar-chart-3" width="15" style="color:#6B7280"></iconify-icon> Niveau A1-C2</div>
+          </div>
+          <div class="ret-actions">
+            <div class="btn-p">C'est parti !</div>
+            <div class="btn-g">Passer</div>
+          </div>
+
+          <div class="lvl-anchor">
+            <div class="level-result" id="lvl-result">
+              <span class="lvl-emoji"><iconify-icon icon="lucide:target" width="26" style="color:white"></iconify-icon></span>
+              <span>Ton niveau : B1</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= 7 : HOME DASHBOARD ============= -->
+        <section class="screen-content" id="scr-home">
+          <div class="home-confetti" id="home-confetti"></div>
+
+          <div class="dm-app-topbar">
+            <img src="../../../assets/logo_no_bg.png" alt="Deutsch Exam" />
+            <div class="actions">
+              <div class="icon-btn"><iconify-icon icon="lucide:bell" width="24"></iconify-icon><span class="badge">2</span></div>
+            </div>
+          </div>
+
+          <div class="home-content">
+            <div class="greeting">Bienvenue, Dnet !</div>
+
+            <div class="rank-row">
+              <div class="rank-card">
+                <div class="medal"><iconify-icon icon="lucide:trophy" width="20" style="color:var(--c-dark)"></iconify-icon></div>
+                <div>
+                  <div class="r-l">Semaine</div>
+                  <div class="r-v">12/247</div>
+                </div>
+              </div>
+              <div class="streak-card"><iconify-icon icon="lucide:flame" width="16" style="color:#C2410C"></iconify-icon> 1 jour</div>
+            </div>
+
+            <div class="modules">
+              <div class="mod-card sprechen">
+                <div class="icon"><iconify-icon icon="lucide:mic" width="32" style="color:white"></iconify-icon></div>
+                <div class="label">SPRECHEN</div>
+              </div>
+              <div class="mod-card schreiben" id="mod-schreiben">
+                <div class="icon"><iconify-icon icon="lucide:pencil-line" width="32" style="color:white"></iconify-icon></div>
+                <div class="label">SCHREIBEN</div>
+              </div>
+              <div class="mod-card lesen">
+                <div class="icon"><iconify-icon icon="lucide:book-open" width="32" style="color:white"></iconify-icon></div>
+                <div class="label">LESEN</div>
+              </div>
+              <div class="mod-card horen">
+                <div class="icon"><iconify-icon icon="lucide:headphones" width="32" style="color:white"></iconify-icon></div>
+                <div class="label">HÖREN</div>
+              </div>
+            </div>
+
+            <div class="section-title">Tes objectifs du jour</div>
+            <div class="goal-item">Compléter 3 exercices <span class="count">0/3</span></div>
+            <div class="goal-item">Réviser 5 mots <span class="count">0/5</span></div>
+          </div>
+
+          <div class="dm-bottom-nav">
+            <div class="nav-item active"><span class="ic"><iconify-icon icon="lucide:home" width="22"></iconify-icon></span><span>Home</span></div>
+            <div class="nav-item"><span class="ic"><iconify-icon icon="lucide:layers" width="22"></iconify-icon></span><span>Cours</span></div>
+            <div class="nav-item"><span class="ic"><iconify-icon icon="lucide:pen-tool" width="22"></iconify-icon></span><span>Exos</span></div>
+            <div class="nav-item"><span class="ic"><iconify-icon icon="lucide:book-marked" width="22"></iconify-icon></span><span>Vocab</span></div>
+            <div class="nav-item"><span class="ic"><iconify-icon icon="lucide:user" width="22"></iconify-icon></span><span>Profil</span></div>
+          </div>
+        </section>
+
+        <!-- ============= 8 : EXERCISE BRIEFING ============= -->
+        <section class="screen-content" id="scr-exercise">
+          <div class="ex-topbar">
+            <div class="ex-close"><iconify-icon icon="lucide:x" width="22"></iconify-icon></div>
+            <div class="ex-teil-count">Teil 1 / 3</div>
+          </div>
+          <div class="ex-teil-badge">TEIL 1</div>
+          <div class="ex-title">Schreiben Teil 1<br />Forumsbeitrag</div>
+          <div class="ex-chips">
+            <div class="ex-chip"><span class="ic"><iconify-icon icon="lucide:clock" width="15"></iconify-icon></span>20 min</div>
+            <div class="ex-chip"><span class="ic"><iconify-icon icon="lucide:star" width="15"></iconify-icon></span>50 pts</div>
+            <div class="ex-chip"><span class="ic"><iconify-icon icon="lucide:list-checks" width="15"></iconify-icon></span>1 texte</div>
+          </div>
+          <div class="ex-instr">
+            <div class="head"><iconify-icon icon="lucide:info" width="18" style="color:var(--c-info)"></iconify-icon> Consignes</div>
+            <div class="body">
+              <div class="lbl-de">Aufgabe</div>
+              <div class="txt-de">Schreibe einen Beitrag im Online-Forum (80 Wörter). Nimm Stellung zum Thema Homeoffice.</div>
+              <div class="lbl-fr">Traduction</div>
+              <div class="txt-fr">Rédige un post sur un forum en ligne (80 mots). Prends position sur le thème du télétravail.</div>
+            </div>
+          </div>
+          <div class="ex-start" id="btn-start">
+            <span class="play-ic"><iconify-icon icon="lucide:play" width="18" style="color:var(--c-dark)"></iconify-icon></span>
+            <span>COMMENCER</span>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Tap finger indicator -->
+    <div class="tap-finger" id="tap"></div>
+  </div>
+
+  <script>
+    /* =========================================================
+       Timeline · Ep 05 · voice-aligne Whisper (voix 33s clean)
+       Voice mix (adelay 200ms) :
+         0.20  Voici ton parcours dans Deutsch Exam en 40 secondes
+         3.78  Tu telecharges l'app sur l'App Store ou Google Play, un tap
+         7.12  L'app s'ouvre, un onboarding rapide de 5 slides
+         10.70 Un tap sur Google pour te connecter
+         12.84 Tu remplis ton profil, nom, photo, telephone, niveau, preference
+         18.28 5 etapes
+         19.54 Un mini diagnostic de position, ton niveau, B1 confirme, bienvenue
+         24.80 Ton dashboard t'accueille avec tes objectifs du jour et tes 4 modules
+         27.58 Tu tap Schreiben, un exercice, 50 points
+         32.10 Commencez
+       ========================================================= */
+    (async function () {
+      const D = window.DE;
+      const { Timeline, Apply, prep, ready } = D;
+
+      const DURATION = 33500;
+      const FPS = 60;
+
+      await ready(async () => {
+        const tl = new Timeline({ durationMs: DURATION, fps: FPS });
+
+        // Helpers
+        const showScr = (sel, ms, dur = 300) =>
+          tl.tween(ms, dur, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+        const hideScr = (sel, ms, dur = 240) =>
+          tl.tween(ms, dur, sel, Apply.opacity, 1, 0, 'number', 'easeIn');
+        const showCap = (sel, ms, dur = 300) =>
+          tl.tween(ms, dur, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+        const hideCap = (sel, ms, dur = 240) =>
+          tl.tween(ms, dur, sel, Apply.opacity, 1, 0, 'number', 'easeIn');
+
+        // Tap finger at absolute canvas (x, y) coords
+        const tapAt = (ms, x, y) => {
+          tl.add({
+            from: ms, to: ms + 600, target: '#tap',
+            apply: (el, v, eased) => {
+              el.style.left = (x - 44) + 'px';
+              el.style.top = (y - 44) + 'px';
+              let opacity = 0;
+              if (eased < 0.25) opacity = eased / 0.25;
+              else if (eased > 0.75) opacity = (1 - eased) / 0.25;
+              else opacity = 1;
+              const scale = 1 + (0.3 * Math.sin(eased * Math.PI));
+              el.style.opacity = opacity;
+              el.style.transform = `scale(${scale})`;
+            },
+            fromVal: 0, toVal: 1, type: 'number', ease: 'easeOut', hold: 'none',
+          });
+        };
+
+        // Toggle CSS class for visual press
+        const pressClass = (sel, ms, className = 'tapped') => {
+          tl.add({
+            from: ms, to: ms + 1, target: sel,
+            apply: (el) => el.classList.add(className),
+            fromVal: 0, toVal: 0, type: 'number', hold: 'end',
+          });
+          tl.add({
+            from: ms + 280, to: ms + 281, target: sel,
+            apply: (el) => el.classList.remove(className),
+            fromVal: 0, toVal: 0, type: 'number', hold: 'end',
+          });
+        };
+
+        // Init : hide all
+        for (const s of ['#scr-appstore', '#scr-splash', '#scr-onboarding', '#scr-auth', '#scr-profile', '#scr-retention', '#scr-home', '#scr-exercise']) {
+          prep(s, { opacity: 0 });
+        }
+        for (const c of ['#cap-hook', '#cap-download', '#cap-splash', '#cap-auth', '#cap-profile', '#cap-retention', '#cap-home', '#cap-exercise', '#cap-cta']) {
+          prep(c, { opacity: 0 });
+        }
+
+        // ============================================================
+        // SCENE 1 · HOOK · 0-3.5s (voix @ 0.20 "Voici ton parcours...")
+        // ============================================================
+        showCap('#cap-hook', 200, 400);
+        showScr('#scr-appstore', 400, 400);
+
+        hideCap('#cap-hook', 3400);
+
+        // ============================================================
+        // SCENE 2 · DOWNLOAD · 3.5-7s (voix @ 3.78 "Tu telecharges...")
+        // Tap on OBTENIR button (position dans phone)
+        // ============================================================
+        showCap('#cap-download', 3500);
+        tapAt(5800, 435, 655);
+        pressClass('#btn-install', 5800);
+
+        hideCap('#cap-download', 6800);
+        hideScr('#scr-appstore', 6800);
+
+        // ============================================================
+        // SCENE 3 · SPLASH + ONBOARDING · 7-10.5s
+        // ============================================================
+        showCap('#cap-splash', 6900);
+        showScr('#scr-splash', 7000);
+        hideScr('#scr-splash', 8000, 200);
+        showScr('#scr-onboarding', 8100, 300);
+
+        // Flip 5 slides quickly with real ARB titles (icones Lucide, jamais emojis)
+        const slideIcon = (name) => `<iconify-icon icon="lucide:${name}" width="190" style="color:var(--c-dark)"></iconify-icon>`;
+        const slides = [
+          {
+            icon: slideIcon('book-open-text'),
+            title: "Entraîne-toi sur les vrais formats d'examen",
+            sub: 'Goethe-Institut, ÖSD ou TELC — chaque exercice reproduit le format officiel.',
+            activeDot: 0,
+          },
+          {
+            icon: slideIcon('mic'),
+            title: 'Les 4 modules. Même le Sprechen.',
+            sub: 'Notre bot IA joue le rôle de ton partenaire d\'examen.',
+            activeDot: 1,
+          },
+          {
+            icon: slideIcon('target'),
+            title: 'Pas juste ton score. Le pourquoi de chaque erreur.',
+            sub: 'La correction, la règle, et un exemple.',
+            activeDot: 2,
+          },
+          {
+            icon: slideIcon('bot'),
+            title: 'Pose toutes tes questions au bot IA',
+            sub: 'Grammaire, vocabulaire, conjugaison — demande-lui.',
+            activeDot: 3,
+          },
+          {
+            icon: slideIcon('trophy'),
+            title: 'Classement hebdomadaire. Qui sera le Meister ?',
+            sub: 'Chaque exercice terminé te rapporte des points.',
+            activeDot: 4,
+          },
+        ];
+        slides.forEach((s, i) => {
+          const t = 8300 + i * 380;
+          tl.add({
+            from: t, to: t + 1, target: '#onb-image',
+            apply: (el) => { el.innerHTML = s.icon; },
+            fromVal: 0, toVal: 0, type: 'number', hold: 'end',
+          });
+          tl.add({
+            from: t, to: t + 1, target: '#onb-title',
+            apply: (el) => { el.textContent = s.title; },
+            fromVal: 0, toVal: 0, type: 'number', hold: 'end',
+          });
+          tl.add({
+            from: t, to: t + 1, target: '#onb-sub',
+            apply: (el) => { el.textContent = s.sub; },
+            fromVal: 0, toVal: 0, type: 'number', hold: 'end',
+          });
+          tl.add({
+            from: t, to: t + 1, target: '#onb-dots',
+            apply: (el) => {
+              el.querySelectorAll('.dot').forEach((d, idx) =>
+                d.classList.toggle('active', idx === s.activeDot)
+              );
+            },
+            fromVal: 0, toVal: 0, type: 'number', hold: 'end',
+          });
+        });
+
+        hideCap('#cap-splash', 10300);
+        hideScr('#scr-onboarding', 10400, 200);
+
+        // ============================================================
+        // SCENE 4 · AUTH · 10.5-12.6s (voix @ 10.70)
+        // Tap on Google button
+        // ============================================================
+        showCap('#cap-auth', 10400);
+        showScr('#scr-auth', 10500, 300);
+        tapAt(11700, 275, 900);
+        pressClass('#btn-google', 11700);
+
+        hideCap('#cap-auth', 12400);
+        hideScr('#scr-auth', 12500, 200);
+
+        // ============================================================
+        // SCENE 5 · PROFILE SETUP 5 STEPS · 12.6-18.5s (voix @ 12.84)
+        // ============================================================
+        showCap('#cap-profile', 12500);
+        showScr('#scr-profile', 12700, 300);
+
+        // 5 steps compressed avec vrais titres ARB
+        const steps = [
+          {
+            time: 13000,
+            title: "Comment t'appelles-tu ?",
+            hint: "Les autres étudiants verront ce nom dans le classement.",
+            content: `
+              <div class="dm-input-label">NOM COMPLET</div>
+              <div class="dm-input">
+                <span class="icon"><iconify-icon icon="lucide:user" width="22"></iconify-icon></span>
+                <span class="txt">Dnet Meister</span>
+                <span class="checkmark"><iconify-icon icon="lucide:check" width="22"></iconify-icon></span>
+              </div>`,
+            progress: 1,
+          },
+          {
+            time: 14100,
+            title: "Ajoute une photo",
+            hint: "Personnalise ton profil (étape optionnelle).",
+            content: `
+              <div class="avatar-block">
+                <div class="avatar-picker">
+                  <iconify-icon icon="lucide:user-round" width="78" style="color:white"></iconify-icon>
+                  <div class="cam-badge"><iconify-icon icon="lucide:camera" width="22" style="color:var(--c-dark)"></iconify-icon></div>
+                </div>
+                <div class="change-btn">Changer</div>
+              </div>`,
+            progress: 2,
+          },
+          {
+            time: 15100,
+            title: "Ton numéro de téléphone",
+            hint: "Ton numéro ne sera jamais partagé (optionnel).",
+            content: `
+              <div class="dm-input-label">TÉLÉPHONE</div>
+              <div class="dm-input">
+                <span class="icon" style="display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--c-dark);">
+                  <iconify-icon icon="lucide:phone" width="20" style="color:#6B7280"></iconify-icon>
+                  +237
+                </span>
+                <span class="txt">6 65 12 34 56</span>
+                <span class="checkmark"><iconify-icon icon="lucide:check" width="22"></iconify-icon></span>
+              </div>`,
+            progress: 3,
+          },
+          {
+            time: 16000,
+            title: "Ton niveau d'allemand",
+            hint: "Ton vrai niveau = exercices calibrés pour toi.",
+            content: `
+              <div class="level-list">
+                <div class="level-card"><div class="lc-icon"><iconify-icon icon="lucide:sprout" width="22" style="color:#46A302"></iconify-icon></div><div class="lc-txt"><div class="lc-code">A1</div><div class="lc-desc">Débutant</div></div></div>
+                <div class="level-card"><div class="lc-icon"><iconify-icon icon="lucide:leaf" width="22" style="color:#46A302"></iconify-icon></div><div class="lc-txt"><div class="lc-code">A2</div><div class="lc-desc">Élémentaire</div></div></div>
+                <div class="level-card selected"><div class="lc-icon"><iconify-icon icon="lucide:trees" width="22" style="color:#46A302"></iconify-icon></div><div class="lc-txt"><div class="lc-code">B1</div><div class="lc-desc">Intermédiaire</div></div><div class="lc-check"><iconify-icon icon="lucide:check" width="22" style="color:var(--c-primary-shadow)"></iconify-icon></div></div>
+                <div class="level-card"><div class="lc-icon"><iconify-icon icon="lucide:tree-deciduous" width="22" style="color:#46A302"></iconify-icon></div><div class="lc-txt"><div class="lc-code">B2</div><div class="lc-desc">Intermédiaire avancé</div></div></div>
+                <div class="level-card"><div class="lc-icon"><iconify-icon icon="lucide:mountain" width="22" style="color:#7C3AED"></iconify-icon></div><div class="lc-txt"><div class="lc-code">C1</div><div class="lc-desc">Avancé</div></div></div>
+              </div>`,
+            progress: 4,
+          },
+          {
+            time: 17100,
+            title: "Ton profil",
+            hint: "Vérifie que tout est bon avant de continuer.",
+            content: `
+              <div class="preview-card">
+                <div class="row">
+                  <span class="r-icon"><iconify-icon icon="lucide:user" width="22"></iconify-icon></span>
+                  <div><div class="r-label">Nom</div><div class="r-value">Dnet Meister</div></div>
+                </div>
+                <div class="row">
+                  <span class="r-icon"><iconify-icon icon="lucide:smartphone" width="22"></iconify-icon></span>
+                  <div><div class="r-label">Téléphone</div><div class="r-value">+237 6 65 12 34 56</div></div>
+                </div>
+                <div class="row">
+                  <span class="r-icon"><iconify-icon icon="lucide:graduation-cap" width="22"></iconify-icon></span>
+                  <div><div class="r-label">Niveau</div><div class="r-value">B1 — Intermédiaire</div></div>
+                </div>
+              </div>`,
+            progress: 5,
+          },
+        ];
+        steps.forEach((s) => {
+          tl.add({
+            from: s.time, to: s.time + 1, target: '#prof-title',
+            apply: (el) => { el.textContent = s.title; },
+            fromVal: 0, toVal: 0, type: 'number', hold: 'end',
+          });
+          tl.add({
+            from: s.time, to: s.time + 1, target: '#prof-hint',
+            apply: (el) => { el.textContent = s.hint; },
+            fromVal: 0, toVal: 0, type: 'number', hold: 'end',
+          });
+          tl.add({
+            from: s.time, to: s.time + 1, target: '#prof-content',
+            apply: (el) => { el.innerHTML = s.content; },
+            fromVal: 0, toVal: 0, type: 'number', hold: 'end',
+          });
+          for (let i = 1; i <= 5; i++) {
+            tl.add({
+              from: s.time, to: s.time + 1, target: `#pg-s${i}`,
+              apply: (el) => el.classList.toggle('active', i <= s.progress),
+              fromVal: 0, toVal: 0, type: 'number', hold: 'end',
+            });
+          }
+        });
+
+        hideCap('#cap-profile', 18700);
+        hideScr('#scr-profile', 18800, 200);
+
+        // ============================================================
+        // SCENE 6 · RETENTION · 18.8-24.5s (voix @ 19.54)
+        // ============================================================
+        showCap('#cap-retention', 18800);
+        showScr('#scr-retention', 19000, 300);
+
+        // "Niveau B1" badge pop @ 22s (voix "B1 confirmé")
+        tl.tween(22000, 500, '#lvl-result', Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(22000, 560, '#lvl-result', Apply.scale, 0.6, 1.1, 'number', 'bounceOut');
+        tl.tween(22560, 240, '#lvl-result', Apply.scale, 1.1, 1.0, 'number', 'easeOut');
+
+        hideCap('#cap-retention', 24000);
+        hideScr('#scr-retention', 24200, 200);
+
+        // ============================================================
+        // SCENE 7 · HOME · 24.5-27.4s (voix @ 24.80)
+        // ============================================================
+        showCap('#cap-home', 24300);
+        showScr('#scr-home', 24500, 300);
+        D.confettiRain(tl, '#home-confetti', 24700, 20, 3000);
+
+        hideCap('#cap-home', 27200);
+        // Home stays visible for tap on Schreiben
+
+        // ============================================================
+        // SCENE 8 · EXERCISE · 27.4-33s (voix @ 27.58)
+        // ============================================================
+        showCap('#cap-exercise', 27400);
+        // Tap on Schreiben module card (top-right)
+        tapAt(27800, 465, 810);
+        pressClass('#mod-schreiben', 27800);
+
+        // Transition home -> exercise briefing
+        hideScr('#scr-home', 28500, 300);
+        showScr('#scr-exercise', 28700, 400);
+
+        // Tap on COMMENCER button (voix @ 32.10)
+        tapAt(32100, 280, 1410);
+        pressClass('#btn-start', 32100);
+
+        hideCap('#cap-exercise', 32800);
+
+        // ============================================================
+        // SCENE 9 · CTA · 32.8-33.5s
+        // ============================================================
+        showCap('#cap-cta', 32800);
+
+        return tl;
+      });
+
+      if (!document.documentElement.classList.contains('capture')) {
+        window.__engine.play();
+      }
+    })();
+  </script>
+</body>
+</html>

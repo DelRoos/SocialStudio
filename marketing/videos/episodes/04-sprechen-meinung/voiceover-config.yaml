@@ -1,0 +1,75 @@
+# Config voix off ep 04 : Sprechen — Meinung -> Begrundung -> Beispiel
+
+model: gemini-3.1-flash-tts-preview
+
+voice: Kore                             # continuite serie
+style: Newscaster                       # retour editorial (comme ep 01-02) : contenu pedagogique dense
+pace: Natural
+accent: Neutral
+temperature: 0.65
+
+output_filename: fr-04-sprechen-meinung.wav
+
+silence_between_blocks_ms: 0            # 1 seul bloc de parole continu
+
+scene: |
+  Voix off pour un TikTok pedagogique Deutsch Exam, episode 04 : formule Meinung/Begrundung/Beispiel
+  au Sprechen B1-B2 Goethe. Studio traite, micro cardioide a 15 cm, aucune reverberation.
+  Debit soutenu, environ 170 mots par minute : la voix parlee totale doit tenir en 35 secondes
+  maximum, pauses comprises. Enchaine sans temps mort, sauf apres les verdicts et apres la
+  formule "Meinung, Begrundung, Beispiel" (marque une pause de 200 ms apres chaque mot).
+
+sample_context: |
+  La locutrice enchaine avec un nouvel episode de la serie "Reflexes examen". Elle explique une
+  faiblesse classique du Sprechen B1-B2 : donner son opinion sans la developper.
+  Elle attaque frontalement en francais, cite un mauvais exemple en allemand nature, verdict sec,
+  transition vers la regle, cite le bon exemple developpe en allemand, formule pedagogique,
+  soft-sell app, engagement.
+  Registre pedagogique enjoue, jamais moqueur. Aucune emphase publicitaire.
+  Aucune inflexion de bande-annonce.
+
+audio_profile: |
+  Voix off feminine francaise bilingue francais/allemand, francais metropolitain standard,
+  allemand hochdeutsch standard.
+  Ton direct, curieux et enjoue, articulation propre et incisive.
+  Aucune emphase publicitaire. Aucune inflexion de bande-annonce.
+
+  TRES IMPORTANT — prononciation des mots et phrases allemands, avec prononciation allemande
+  native, JAMAIS francisee :
+  - "Ich denke, dass das gut ist, weil es gut ist." (phrase entiere en allemand naturel)
+  - "Meiner Meinung nach ist das eine gute Losung, weil sie viele Vorteile bietet."
+  - "Zum Beispiel: Zeit sparen und flexibler sein."
+  - Sprechen (prononcer "chpre-chene" a l'allemande)
+  - Meinung (prononcer "mai-nounk")
+  - Begrundung (prononcer "be-groun-dounk")
+  - Beispiel (prononcer "baï-chpil")
+  - Losung (prononcer "leu-zounk" avec o umlaut)
+  - Vorteile (prononcer "for-taï-lé")
+  - flexibler (allemand : "flek-si-bler")
+
+  Le "ch" allemand apres voyelle claire (ich-Laut) est un son de friction palatal, pas un
+  "ch" francais ni un "k". Le "ö" umlaut se prononce comme un "eu" francais.
+  Le "ei" allemand se prononce "aï".
+  Le "eu" allemand se prononce "oy".
+
+blocks:
+  - id: 1
+    label: "hook + setup + bad example + rule + good example + formula + CTA + engagement"
+    text: |
+      Cette phrase paraît correcte en allemand. Mais au B1-B2, elle cache un gros problème.
+
+      Imagine : l'examinateur te demande ton opinion au Sprechen. Tu réponds :
+
+      « Ich denke, dass das gut ist, weil es gut ist. »
+
+      Grammaire OK. Sauf que tu n'as rien développé.
+
+      Au Sprechen, il faut construire une idée. Pas juste l'énoncer.
+
+      Essaie plutôt : « Meiner Meinung nach ist das eine gute Lösung, weil sie viele Vorteile bietet. Zum Beispiel: Zeit sparen und flexibler sein. »
+
+      La différence ? Meinung, Begründung, Beispiel.
+
+      Le réflexe à entraîner. Avec Deutsch Exam, tu t'entraînes avec un partenaire IA.
+
+      Tu prépares le B1 ou le B2 ? Dis-le en commentaire.

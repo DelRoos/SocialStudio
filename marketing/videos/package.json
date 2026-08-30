@@ -1,0 +1,30 @@
+{
+  "name": "deutsch-exam-videos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Générateur de vidéos TikTok/Reels pour Deutsch Exam (motion design HTML+CSS+JS rendu en MP4 via Puppeteer + ffmpeg)",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "preview": "node render.js 01-hors-sujet --preview",
+    "preview:tiktok": "node render.js 01-hors-sujet --preview --tiktok",
+    "preview:debug": "node render.js 01-hors-sujet --preview --debug",
+    "test:frames": "node render.js 01-hors-sujet --test-frames",
+    "test:frames:tiktok": "node render.js 01-hors-sujet --test-frames --tiktok",
+    "test:frames:debug": "node render.js 01-hors-sujet --test-frames --debug",
+    "render:01": "node render.js 01-hors-sujet",
+    "render:01:keep": "node render.js 01-hors-sujet --keep-frames"
+  },
+  "dependencies": {
+    "puppeteer": "^23.11.1"
+  },
+  "keywords": [
+    "deutsch-exam",
+    "video",
+    "tiktok",
+    "motion-design"
+  ],
+  "author": "Deutsch Exam",
+  "license": "UNLICENSED"
+}

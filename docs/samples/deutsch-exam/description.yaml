@@ -1,0 +1,141 @@
+pitch: "Deutsch Exam prépare les étudiants francophones aux examens officiels d'allemand avec des annales corrigées et un bot IA 24/7."
+
+mission: |
+  Rendre la certification d'allemand accessible et prédictible pour les étudiants qui préparent un départ en Allemagne, sans dépendre d'un prof coûteux ou d'annales éparpillées.
+
+problem: |
+  Les étudiants francophones qui préparent Goethe, TELC ou ÖSD passent 4 à 6 heures par semaine à chasser des annales pdf sur 15 sites différents, sans grille de correction, sans savoir si leur niveau est prêt. Les cours particuliers coûtent 40€/h et ne suivent pas le vrai format d'examen. Résultat : 42% échouent à leur première tentative.
+
+positioning: |
+  Pour les étudiants francophones B1-C1 qui préparent leur départ en Allemagne, Deutsch Exam est l'app mobile qui livre exclusivement des formats d'examens officiels avec corrections IA détaillées, contrairement aux plateformes web généralistes qui mélangent grammaire, vocabulaire et exercices sans structure d'examen.
+
+targetAudience: |
+  Étudiants camerounais, ivoiriens et français de 18-30 ans, francophones, en préparation d'un Ausbildung, master ou visa en Allemagne. Mobile-first (95% Android), connexion 3G/4G intermittente, budget contraint (< 15€/mois pour un outil de prépa), utilisation en cours de trajet ou le soir.
+
+personas:
+  - name: "Achille-étudiant"
+    description: |
+      22 ans, licence de germanistique à Yaoundé, prépare un master à Berlin pour septembre. A raté son B1 la première fois car il avait mal géré le Schreiben. Traîne sur TikTok le soir et cherche du contenu court format examen.
+  - name: "Sarah-diplômée"
+    description: |
+      27 ans, infirmière à Abidjan, veut passer un B2 pour partir en Allemagne dans l'aide médicale. Zéro temps la journée, révise 30 min par jour dans le bus, veut une app qui remplace un prof.
+  - name: "Yves-lycéen"
+    description: |
+      17 ans, terminale à Douala, prépare le B1 pour une bourse DAAD. Papa exigeant, veut un tracking hebdomadaire de progression pour rassurer les parents.
+
+toneOfVoice: "positif, direct, chaleureux, jeune"
+
+toneReferences: "Inspirés du ton de Duolingo et Blinkist, on évite le ton de Bescherelle et des manuels scolaires classiques."
+
+targetEmotions:
+  - "soulagé"
+  - "légitime"
+  - "prêt"
+  - "fier"
+  - "accompagné"
+
+rationalBenefits:
+  - "Diminue de 60% le temps passé à chercher des annales (tout dans l'app)"
+  - "Réduit le taux d'échec à la 1re tentative de 42% à 18% (cohort 2025)"
+  - "Coûte 8€/mois vs 160€/mois de cours particuliers hebdo"
+  - "100% des corrections livrées avec règle grammaticale + exemple"
+
+emotionalBenefits:
+  - "Je sais où j'en suis, je ne subis pas mon niveau"
+  - "Je m'entraîne avec les vrais formats, je ne serai pas surpris le jour J"
+  - "J'ai un mentor IA qui me répond à 2h du matin sans jugement"
+  - "Je peux mesurer ma progression semaine par semaine"
+
+keyFeatures:
+  - "Vrais formats d'examen Goethe, TELC, ÖSD, TestDaF avec le timing officiel"
+  - "Bot IA 24/7 qui répond aux questions grammaire et vocabulaire en français"
+  - "Corrections détaillées avec règle + exemple pour chaque erreur du Schreiben"
+  - "Vocabulaire spaced repetition SM-2 avec révision quotidienne 10 min"
+  - "Classement hebdomadaire Meister der Woche pour maintenir la motivation"
+  - "Mode hors ligne pour exercices déjà téléchargés (adapté connexion 3G)"
+  - "Support FR + EN avec explication dans la langue maternelle"
+
+uniqueSellingPoints:
+  - "Seule app qui reproduit exactement le format Goethe (timing, consigne, grille de correction identique au jour J)"
+  - "Bot IA francophone spécialisé examen d'allemand (concurrents = généralistes ou allemand→anglais)"
+  - "Cohort tracking prouvé : 82% de réussite au B1 sur 340 users testés en 2025"
+  - "Prix accessible ciblé Afrique francophone (8€ vs 25€ pour Babbel)"
+
+socialProof:
+  - "1690 étudiants actifs mensuels sur Google Play"
+  - "Note 4.7/5 sur 240 avis Google Play"
+  - "Partenariat avec l'Institut Goethe Yaoundé pour cohort test"
+  - "Cité dans DAAD Cameroun comme ressource recommandée"
+  - "Cohort 2025 : 82% de réussite au B1 (moyenne nationale : 58%)"
+
+objections:
+  - objection: "Encore une app d'apprentissage, comme les autres"
+    counter: "Non, on ne fait QUE le format examen, pas de grammaire générale"
+  - objection: "8€/mois c'est trop cher pour un étudiant"
+    counter: "Coût d'un seul cours particulier = 4 mois d'abonnement"
+  - objection: "Je n'ai pas de wifi tout le temps"
+    counter: "Mode hors ligne complet sur les modules téléchargés"
+  - objection: "L'IA ne peut pas remplacer un vrai prof"
+    counter: "Elle complète, elle ne remplace pas, et elle est dispo à 2h du matin"
+
+preferredCTAs:
+  - "Télécharge Deutsch Exam"
+  - "Essaie 7 jours gratuits sans carte bancaire"
+  - "Rejoins le classement de la semaine"
+
+originStory: |
+  Roosvelt, le fondateur, a lui-même préparé son C1 en 2022 pour un master à Berlin. Il a passé 200h à compiler ses propres annales corrigées sur un Notion, que ses amis d'université ont commencé à réutiliser. Un pote camerounais lui a demandé « t'as pas ça en app ? » un soir d'octobre 2023, et Deutsch Exam est née. Première version en janvier 2024, 1000 users en 6 mois sans marketing.
+
+competitors:
+  - "Babbel — généraliste, pas de format examen, 25€/mois"
+  - "Goethe-Online — officiel mais lourd, orienté web desktop, cours à 200€"
+  - "YouTube (chaînes DaF) — gratuit mais éparpillé, aucun tracking"
+  - "Anki (deck B1) — puissant mais nu, aucune structure examen"
+
+wordsToUse:
+  - "prépa"
+  - "examen officiel"
+  - "annales"
+  - "Meister"
+  - "niveau B1/B2/C1"
+  - "Prüfung"
+  - "format Goethe"
+  - "corrections détaillées"
+  - "mentor IA"
+  - "progression mesurable"
+
+wordsToAvoid:
+  - "gratuit sans effort"
+  - "facile"
+  - "révolutionnaire"
+  - "hyper-facile"
+  - "solution ultime"
+  - "magique"
+  - "learn fast"
+  - "fun learning"
+  - "unique en son genre"
+
+businessModel: |
+  Freemium avec 7 jours d'essai gratuit sans carte, puis abonnement mensuel à 8€/mois ou annuel à 72€ (soit -25%). Un pack examen unique à 15€ (accès permanent à 1 module). Pas de pub in-app.
+
+languages:
+  - "FR"
+  - "EN"
+
+markets:
+  - "Cameroun"
+  - "Côte d'Ivoire"
+  - "Sénégal"
+  - "France"
+  - "Suisse romande"
+  - "Canada francophone"
+
+signaturePhrases:
+  - "Ton examen commence ici"
+  - "Prépa Goethe · TELC · ÖSD"
+  - "Ton parcours vers le B1"
+  - "Meister de la semaine"
+  - "Ne subis pas ton niveau"
+
+briefContext: |
+  Rentrée de septembre 2026 = période de pic pour la préparation d'examens. Cohort test 2026 lancée le 1er octobre. Deadline pour les visas étudiants Allemagne = fin novembre. Budget marketing 500€/mois. Contrainte légale : ne pas prétendre garantir le succès à l'examen.

@@ -1,0 +1,60 @@
+# Config voix off ep 05 : Parcours onboarding Deutsch Exam
+
+model: gemini-3.1-flash-tts-preview
+
+voice: Kore
+style: Vocal Smile                      # ton demo enjoue, guide de parcours
+pace: Natural
+accent: Neutral
+temperature: 0.7
+
+output_filename: fr-05-parcours-onboarding.wav
+
+silence_between_blocks_ms: 0
+
+scene: |
+  Voix off pour un TikTok demo Deutsch Exam, episode 05 : parcours utilisateur complet
+  de l'App Store jusqu'au premier exercice. Studio traite, micro cardioide a 15 cm.
+  Debit soutenu et enjoue, environ 175 mots par minute : la voix parlee totale doit
+  tenir en 35 secondes maximum, pauses comprises.
+  Ton demo enthousiaste, comme une guide qui montre l'app. Chaque phrase courte est
+  synchro avec une transition d'ecran visuel.
+
+sample_context: |
+  La locutrice ouvre une video demo pour montrer le parcours d'onboarding de l'app
+  Deutsch Exam. Elle enchaine les etapes rapidement, chaque phrase correspond a une
+  action UI (tap, transition, apparition). Ton curieux, guide, positif.
+  Aucune emphase publicitaire. Aucune inflexion de bande-annonce.
+
+audio_profile: |
+  Voix off feminine francaise, francais metropolitain standard.
+  Ton demo enthousiaste et guide, articulation propre et incisive, phrases courtes
+  et rythmees. Style "guide de parcours" comme les demos Apple ou Duolingo.
+
+  Les mots allemands (Sprechen, Schreiben, Lesen, Horen) sont prononces avec une
+  prononciation allemande native, jamais francisee.
+  Deutsch Exam se prononce "Doytch Egzam" a l'allemande, pas "Deutch Ekzam" francais.
+
+blocks:
+  - id: 1
+    label: "Parcours complet App Store -> premier exercice"
+    text: |
+      Voici ton parcours dans Deutsch Exam, en 40 secondes.
+
+      Tu télécharges l'app sur l'App Store ou Google Play. Un tap.
+
+      L'app s'ouvre. Un onboarding rapide de cinq slides.
+
+      Un tap sur Google pour te connecter.
+
+      Tu remplis ton profil : nom, photo, téléphone, niveau, préférences. Cinq étapes.
+
+      Un mini-diagnostic te positionne. Ton niveau : B1 confirmé.
+
+      Bienvenue. Ton dashboard t'accueille avec tes objectifs du jour et tes quatre modules.
+
+      Tu tapes Schreiben. Un exercice. Vingt minutes. Cinquante points.
+
+      Commencer.
+
+      Du premier tap à ton premier examen. C'est Deutsch Exam.

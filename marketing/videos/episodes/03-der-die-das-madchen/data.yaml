@@ -1,0 +1,115 @@
+id: fr-de-a2b1-quiz-003
+themeVersion: 1.0
+templateVersion: 1.0
+language: fr-de
+series: quiz-express
+episode: 03
+episode_total: 60
+template: quiz_reveal
+exam: general
+level: A2-B1
+module: Wortschatz-Genus
+
+durationTargetMs: 40000
+fps: 60
+resolution: [1080, 1920]
+
+hook: "Mädchen — der, die, ou das ?"
+tagline: "Quiz Express — episode 03"
+
+# Piège grammatical central
+quiz:
+  question_word: "Mädchen"
+  meaning_fr: "fille"
+  correct_article: "das"
+  wrong_articles: ["der", "die"]
+  trap_reason: "Beaucoup pensent DIE car fille = féminin, mais le suffixe -chen impose DAS."
+  rule_de: "Alle Wörter auf -chen sind DAS."
+  rule_fr: "Tous les mots en -chen sont neutres."
+
+examples_de:
+  - noun: "Häuschen"
+    article: "das"
+    meaning_fr: "la petite maison"
+  - noun: "Kätzchen"
+    article: "das"
+    meaning_fr: "le chaton"
+  - noun: "Männchen"
+    article: "das"
+    meaning_fr: "le petit homme"
+
+cta:
+  label: "Envie de tous les autres pieges d'allemand ? Telecharge l'app Deutsch Exam."
+  button: "Telecharger l'app"
+
+voice:
+  enabled: true
+  lang: fr-de
+  model: gemini-3.1-flash-tts-preview
+  voice_name: Kore
+  style: Vocal Smile
+  pace: Natural
+  temperature: 0.7
+  asset: voiceover/fr-03-der-die-das-madchen.wav
+  structure: two_blocks
+  block1_content: "setup + question"
+  block2_content: "verdict + rule + examples + CTA"
+  countdown_silence_ms: 5000  # 5s de silence a inserer entre les 2 blocs dans le mix
+
+music:
+  enabled: true
+  asset: audio/bed-music.mp3
+  style: game_show_countdown
+  source: "Pixabay - Game Challenge Countdown by Vadim_Makes_Sound"
+
+sfx:
+  bed_music: "bed-music.mp3 (game show countdown 25s, boucle jusqu'a 40s)"
+  clock_tick: "sfx-tick-clock.mp3 (utilise pendant les 5s de countdown)"
+  wrong_buzz: "sfx-buzz.mp3 (DER + DIE barres en rouge)"
+  correct_ding: "sfx-ding-success.mp3 (DAS revele + confetti)"
+  impact_reveal: "sfx-impact.mp3 (impact sec sur le verdict DAS)"
+  pop_examples: "sfx-pop.mp3 (chaque exemple qui pop)"
+  swoosh_transition: "sfx-swoosh.mp3 (transitions entre scenes)"
+
+subtitles:
+  enabled: true
+  asset: subtitles/fr-03-der-die-das-madchen.srt
+  format: bilingual  # mots DE en gras, traductions FR en italique
+
+cover:
+  title_de: "DER / DIE / DAS ?"
+  frameMs: 8000
+  # Frame a extraire : le mot Madchen geant + 3 boutons visibles
+
+sources:
+  - type: grammar
+    reference: "Duden Grammatik : Diminutivsuffixe (-chen, -lein) sind grammatikalisch immer Neutrum"
+  - type: pedagogy
+    reference: "docs/db/modules/07_vocabulaire_et_frau_roos.md"
+
+approvals:
+  pedagogy: pending
+  brand: pending
+  legal: not-required
+
+publication:
+  primary_channel: TikTok
+  fallback_channels: [Reels, YouTube Shorts]
+  hashtags_fr:
+    - "#allemand"
+    - "#quizallemand"
+    - "#derdiedas"
+    - "#deutschlernen"
+    - "#deutschexam"
+  caption_fr: "Der, die ou das ? Le piege qui trompe 90% des apprenants d'allemand. La regle en 40 secondes ⬇️"
+  hashtags_en:
+    - "#learngerman"
+    - "#germanquiz"
+    - "#derdiedas"
+    - "#deutschexam"
+  caption_en: "Der, die, or das? The trap that catches 90% of German learners. The rule in 40 seconds ⬇️"
+  hashtags_de:
+    - "#deutschlernen"
+    - "#germanquiz"
+    - "#deutsch"
+    - "#deutschexam"

@@ -1,0 +1,966 @@
+/* ==========================================================================
+   Deutsch Exam — Design tokens video (1080 x 1920)
+   Source de vérité : docs/marketing/design-system-videos-deutsch-exam.md
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('./fonts/inter/Inter-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('./fonts/inter/Inter-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('./fonts/inter/Inter-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('./fonts/inter/Inter-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  src: url('./fonts/montserrat/Montserrat-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('./fonts/montserrat/Montserrat-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('./fonts/montserrat/Montserrat-ExtraBold.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('./fonts/montserrat/Montserrat-Black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  /* ---------- Couleurs fondamentales ---------- */
+  --c-primary: #FFCC00;
+  --c-primary-hover: #E6B800;
+  --c-primary-shadow: #CCA300;
+  --c-dark: #231F0F;
+  --c-dark-surface: #2C2818;
+  --c-white: #FFFFFF;
+  --c-body-bg: #F8F9FA;
+  --c-app-bg: #FDFDFB;
+  --c-neutral-surface: #F7F7F7;
+  --c-neutral-border: #E5E5E5;
+
+  /* ---------- Sémantique ---------- */
+  --c-success: #58CC02;
+  --c-success-shadow: #46A302;
+  --c-danger: #FF4B4B;
+  --c-danger-shadow: #D93434;
+  --c-info: #1CB0F6;
+  --c-info-shadow: #1899D6;
+  --c-warning: #F97316;
+  --c-warning-shadow: #D96218;
+
+  /* Erreur clair (mise en évidence) */
+  --c-error-highlight: #FEE2E2;
+  --c-error-border: #FCA5A5;
+  --c-error-text: #DC2626;
+
+  /* Succès clair */
+  --c-success-highlight: #DCFCE7;
+  --c-success-border: #86EFAC;
+
+  /* ---------- Modules ---------- */
+  --c-lesen: #8B5CF6;
+  --c-horen: #1CB0F6;
+  --c-sprachbausteine: #0D9488;
+  --c-schreiben: #58CC02;
+  --c-sprechen: #F97316;
+
+  /* ---------- Rayons vidéo ---------- */
+  --r-sm: 22px;
+  --r-md: 32px;
+  --r-lg: 44px;
+  --r-xl: 64px;
+  --r-xxl: 88px;
+  --r-full: 999px;
+
+  /* ---------- Bordures ---------- */
+  --b-thin: 3px;
+  --b-default: 6px;
+  --b-thick: 12px;
+  --b-stroke: 16px;
+
+  /* ---------- Espacements ---------- */
+  --s-1: 12px;
+  --s-2: 24px;
+  --s-3: 36px;
+  --s-4: 48px;
+  --s-5: 64px;
+  --s-6: 80px;
+  --s-8: 96px;
+  --s-10: 120px;
+  --s-12: 144px;
+
+  /* ---------- Ombres bubbly (solides, sans flou) ---------- */
+  --shadow-btn-primary: 0 12px 0 var(--c-primary-shadow);
+  --shadow-btn-success: 0 12px 0 var(--c-success-shadow);
+  --shadow-btn-danger: 0 12px 0 var(--c-danger-shadow);
+  --shadow-btn-info: 0 12px 0 var(--c-info-shadow);
+  --shadow-btn-warning: 0 12px 0 var(--c-warning-shadow);
+  --shadow-card-white: 0 6px 0 var(--c-neutral-border);
+  --shadow-chip: 0 6px 0 var(--c-neutral-border);
+
+  /* ---------- Courbes ---------- */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce-out: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-inout: cubic-bezier(0.42, 0, 0.58, 1);
+  --ease-out: cubic-bezier(0, 0, 0.58, 1);
+  --ease-in: cubic-bezier(0.42, 0, 1, 1);
+}
+
+/* ==========================================================================
+   Reset et canevas maître
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
+  color: var(--c-dark);
+}
+
+/* Canevas maître : 1080 x 1920 fixe, centré, mis à l'échelle pour la preview */
+#stage {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 1080px;
+  height: 1920px;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  overflow: hidden;
+  background: var(--c-app-bg);
+  isolation: isolate;
+}
+
+/* Mode capture : pas de mise à l'échelle, ancré haut-gauche */
+html.capture body { background: #FDFDFB; }
+html.capture #stage {
+  top: 0;
+  left: 0;
+  transform: none;
+}
+
+/* ==========================================================================
+   Typographie
+   ========================================================================== */
+
+.font-display { font-family: 'Montserrat', 'Arial Black', Arial, sans-serif; }
+.font-body    { font-family: 'Inter', Arial, Helvetica, sans-serif; }
+
+.t-display-xxl { font-family: 'Montserrat'; font-weight: 900; font-size: 120px; line-height: 1.00; letter-spacing: -0.02em; }
+.t-display-xl  { font-family: 'Montserrat'; font-weight: 900; font-size: 96px;  line-height: 1.05; letter-spacing: -0.02em; }
+.t-heading-l   { font-family: 'Montserrat'; font-weight: 800; font-size: 76px;  line-height: 1.10; letter-spacing: -0.015em; }
+.t-heading-m   { font-family: 'Montserrat'; font-weight: 700; font-size: 64px;  line-height: 1.12; letter-spacing: -0.01em; }
+.t-body-l      { font-family: 'Inter';      font-weight: 700; font-size: 58px;  line-height: 1.20; }
+.t-body-m      { font-family: 'Inter';      font-weight: 600; font-size: 48px;  line-height: 1.28; }
+.t-subtitle    { font-family: 'Inter';      font-weight: 700; font-size: 52px;  line-height: 1.20; }
+.t-ui-label    { font-family: 'Inter';      font-weight: 700; font-size: 38px;  line-height: 1.15; letter-spacing: 0.02em; }
+.t-meta        { font-family: 'Inter';      font-weight: 600; font-size: 32px;  line-height: 1.20; }
+
+/* ==========================================================================
+   Layout : zones sûres
+   ========================================================================== */
+
+.safe {
+  position: absolute;
+  top: 160px;
+  left: 72px;
+  right: 216px;
+  bottom: 360px;
+  /* zone critique X 72->864, Y 160->1560 */
+}
+
+/* ==========================================================================
+   Composants motion pro v2 (ep 02+)
+   Notebook mockup · Score meters · Cursor blink · Sparkle · Confetti · Shine
+   ========================================================================== */
+
+/* -------- Notebook mockup style copie d'examen -------- */
+.notebook {
+  position: relative;
+  background: #FDFBF5;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  border: 3px solid #E8E0CC;
+  box-shadow: 0 10px 0 #D9CFB8, 0 12px 24px rgba(0,0,0,0.08);
+}
+.notebook .margin {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 68px;
+  width: 4px;
+  background: #FF4B4B;
+  opacity: 0.7;
+  transform-origin: top center;
+}
+.notebook .lines {
+  position: absolute;
+  inset: 0;
+  padding: 42px 0 0 0;
+  pointer-events: none;
+}
+.notebook .lines .line {
+  height: 60px;
+  border-bottom: 2px solid rgba(28, 176, 246, 0.16);
+  transform-origin: left center;
+}
+.notebook .body {
+  position: relative;
+  padding: 42px 48px 42px 100px;
+  font-family: 'Inter';
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.50;
+  color: #2C2818;
+  z-index: 1;
+}
+.notebook .corner-fold {
+  position: absolute;
+  top: 0; right: 0;
+  width: 52px; height: 52px;
+  background: linear-gradient(225deg, #FDFBF5 0%, #FDFBF5 45%, #E8E0CC 46%, #D9CFB8 100%);
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+  filter: drop-shadow(-2px 2px 2px rgba(0,0,0,0.08));
+}
+
+/* -------- Cursor blink (typewriter) -------- */
+.cursor-blink::after {
+  content: '|';
+  display: inline-block;
+  margin-left: 4px;
+  color: currentColor;
+  opacity: var(--cursor-opacity, 1);
+  transform: translateY(-4px);
+}
+
+/* -------- Score meters -------- */
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.meter-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: 'Inter';
+  font-weight: 800;
+  font-size: 26px;
+  color: #2C2818;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.meter-label .val {
+  font-family: 'Montserrat';
+  font-weight: 900;
+  font-size: 34px;
+  color: var(--meter-color, #FF4B4B);
+}
+.meter-track {
+  position: relative;
+  height: 16px;
+  background: #E5E5E5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.meter-fill {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  width: 0%;
+  background: var(--meter-color, #FF4B4B);
+  border-radius: 999px;
+  transition: none; /* piloté par la timeline */
+}
+.meter-fill.success {
+  background: linear-gradient(90deg, #58CC02, #46A302);
+}
+.meter-fill.danger {
+  background: linear-gradient(90deg, #FF4B4B, #D93434);
+}
+
+/* -------- Sparkle container -------- */
+.sparkle-anchor {
+  position: relative;
+}
+
+/* -------- Confetti container -------- */
+.confetti-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* -------- Emoji reaction -------- */
+.emoji-reaction {
+  font-size: 96px;
+  line-height: 1;
+  display: inline-block;
+  transform-origin: center center;
+}
+
+/* -------- Badges verts / rouges pour verdicts -------- */
+.chip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 26px;
+  border-radius: var(--r-full);
+  font-family: 'Inter';
+  font-weight: 800;
+  font-size: 32px;
+  letter-spacing: 0.02em;
+}
+.chip-badge.success {
+  background: rgba(88, 204, 2, 0.15);
+  border: 2px solid var(--c-success);
+  color: var(--c-success-shadow);
+}
+.chip-badge.danger {
+  background: rgba(255, 75, 75, 0.15);
+  border: 2px solid var(--c-danger);
+  color: var(--c-danger-shadow);
+}
+.chip-badge .icon {
+  font-family: 'Montserrat';
+  font-weight: 900;
+  font-size: 38px;
+  line-height: 1;
+}
+
+/* -------- Wipe transition layer -------- */
+.wipe-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* ==========================================================================
+   Composants QUIZ (ep 03+)
+   Word hero · Quiz buttons DER/DIE/DAS · Countdown geant · Example cards
+   ========================================================================== */
+
+/* Mot allemand geant "Madchen" style hero */
+.word-hero {
+  font-family: 'Montserrat';
+  font-weight: 900;
+  font-size: 200px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--c-white);
+  text-align: center;
+}
+
+/* Boutons quiz DER / DIE / DAS */
+.quiz-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 20px;
+  background: var(--c-white);
+  border: 5px solid var(--c-neutral-border);
+  border-radius: var(--r-lg);
+  box-shadow: 0 8px 0 var(--c-neutral-border);
+  font-family: 'Montserrat';
+  font-weight: 900;
+  font-size: 68px;
+  color: var(--c-dark);
+  letter-spacing: 0.02em;
+  text-align: center;
+  min-width: 200px;
+  position: relative;
+  overflow: hidden;
+}
+.quiz-btn.correct {
+  background: var(--c-success);
+  border-color: var(--c-success-shadow);
+  box-shadow: 0 10px 0 var(--c-success-shadow);
+  color: var(--c-white);
+}
+.quiz-btn.wrong {
+  background: var(--c-white);
+  border-color: var(--c-danger);
+  box-shadow: 0 6px 0 var(--c-danger-shadow);
+  color: rgba(35, 31, 15, 0.35);
+}
+.quiz-btn.wrong .strike-x {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 100px;
+  color: var(--c-danger);
+  font-family: 'Montserrat';
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0;
+  z-index: 2;
+}
+
+/* Compteur geant countdown */
+.big-countdown {
+  font-family: 'Montserrat';
+  font-weight: 900;
+  font-size: 400px;
+  line-height: 1;
+  color: var(--c-primary);
+  text-align: center;
+  text-shadow: 0 8px 0 var(--c-primary-shadow);
+}
+
+/* Ring progress autour du countdown */
+.countdown-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 560px; height: 560px;
+  border-radius: 50%;
+  border: 12px solid rgba(255, 204, 0, 0.15);
+}
+.countdown-ring::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 12px solid var(--c-primary);
+  clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 50%);
+  transform: rotate(0deg);
+  transform-origin: center center;
+}
+
+/* Cards exemples avec emoji */
+.example-card {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 26px 32px;
+  background: var(--c-white);
+  border: 5px solid var(--c-primary-shadow);
+  border-radius: var(--r-lg);
+  box-shadow: 0 8px 0 var(--c-primary-shadow);
+  font-family: 'Montserrat';
+  font-weight: 900;
+  font-size: 44px;
+  color: var(--c-dark);
+}
+.example-card .emoji {
+  font-size: 72px;
+  line-height: 1;
+  min-width: 80px;
+  text-align: center;
+}
+.example-card .word-fr {
+  font-family: 'Inter';
+  font-weight: 500;
+  font-size: 30px;
+  color: rgba(35, 31, 15, 0.62);
+  font-style: italic;
+  display: block;
+  margin-top: 4px;
+}
+
+/* Regle en gros pastille jaune */
+.rule-pill {
+  display: inline-block;
+  padding: 24px 40px 28px 40px;
+  background: var(--c-primary);
+  color: var(--c-dark);
+  border-radius: var(--r-lg);
+  box-shadow: 0 12px 0 var(--c-primary-shadow);
+  font-family: 'Montserrat';
+  font-weight: 900;
+  font-size: 60px;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+.rule-pill em {
+  font-style: normal;
+  background: var(--c-dark);
+  color: var(--c-primary);
+  padding: 2px 14px;
+  border-radius: 12px;
+  margin: 0 4px;
+}
+
+/* ==========================================================================
+   Debug overlays — actives via ?debug=1 ou ?tiktok=1 dans l URL preview
+   Zero impact quand desactives, jamais captures par le renderer (mode capture)
+   ========================================================================== */
+
+/* Safe-zone (rectangle magenta + hachures des marges reservees) */
+.debug-safe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+.debug-safe::before {
+  /* La zone critique : bord magenta pointille */
+  content: '';
+  position: absolute;
+  top: 160px; left: 72px; right: 216px; bottom: 360px;
+  border: 4px dashed #FF00FF;
+  border-radius: 8px;
+}
+.debug-safe::after {
+  /* Label de la zone */
+  content: 'SAFE 792 x 1400';
+  position: absolute;
+  top: 170px; left: 84px;
+  font: 700 22px 'Inter', sans-serif;
+  color: #FF00FF;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+/* Hachures des zones interdites (top, right, bottom) */
+.debug-safe .zone-top,
+.debug-safe .zone-right,
+.debug-safe .zone-bottom {
+  position: absolute;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 0, 255, 0.08),
+    rgba(255, 0, 255, 0.08) 12px,
+    rgba(255, 0, 255, 0.16) 12px,
+    rgba(255, 0, 255, 0.16) 24px
+  );
+  border: 2px solid rgba(255, 0, 255, 0.4);
+}
+.debug-safe .zone-top    { top: 0; left: 0; right: 0; height: 160px; }
+.debug-safe .zone-right  { top: 0; right: 0; width: 216px; bottom: 0; }
+.debug-safe .zone-bottom { bottom: 0; left: 0; right: 0; height: 360px; }
+
+/* --------------------------------------------------------------------------
+   Simulation UI TikTok — approximation basee sur iPhone TikTok fin 2025
+   -------------------------------------------------------------------------- */
+.debug-tiktok {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  color: #FFFFFF;
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+/* Barre systeme haut (encoche + status) */
+.debug-tiktok .tt-status {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 96px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0));
+  padding: 32px 60px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-weight: 700;
+  font-size: 30px;
+}
+
+/* Onglets Following / Pour toi */
+.debug-tiktok .tt-tabs {
+  position: absolute;
+  top: 118px; left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 32px;
+  font-weight: 700;
+  font-size: 30px;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+.debug-tiktok .tt-tabs .active {
+  color: #FFFFFF;
+  position: relative;
+}
+.debug-tiktok .tt-tabs .active::after {
+  content: '';
+  position: absolute;
+  bottom: -14px; left: 50%;
+  transform: translateX(-50%);
+  width: 20px; height: 4px;
+  background: #FFFFFF;
+  border-radius: 3px;
+}
+
+/* Colonne d actions a droite : avatar, coeur, commentaire, favori, partage */
+.debug-tiktok .tt-actions {
+  position: absolute;
+  right: 30px;
+  bottom: 400px;
+  width: 156px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 46px;
+}
+.debug-tiktok .tt-actions .btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+}
+.debug-tiktok .tt-actions .icon {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6));
+}
+.debug-tiktok .tt-actions .icon.avatar {
+  background: linear-gradient(135deg, #FF4B4B, #E6B800);
+  position: relative;
+}
+.debug-tiktok .tt-actions .icon.avatar::after {
+  content: '+';
+  position: absolute;
+  bottom: -14px; left: 50%;
+  transform: translateX(-50%);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: #FF4B4B;
+  color: #FFFFFF;
+  border: 4px solid transparent;
+  display: flex; align-items: center; justify-content: center;
+  font: 900 22px 'Montserrat', sans-serif;
+}
+.debug-tiktok .tt-actions .btn .lbl {
+  font-weight: 800;
+  font-size: 26px;
+}
+
+/* Zone caption bas gauche : username + description + song */
+.debug-tiktok .tt-caption {
+  position: absolute;
+  left: 32px;
+  bottom: 220px;
+  right: 220px;
+  color: #FFFFFF;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+}
+.debug-tiktok .tt-caption .user {
+  font-weight: 800;
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+.debug-tiktok .tt-caption .desc {
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.30;
+  margin-bottom: 14px;
+}
+.debug-tiktok .tt-caption .music {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 24px;
+}
+
+/* Barre de progression bas + nav */
+.debug-tiktok .tt-progress {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 160px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.debug-tiktok .tt-progress::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; height: 100%;
+  width: 32%;
+  background: #FFFFFF;
+}
+.debug-tiktok .tt-nav {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 160px;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding-top: 26px;
+  font-weight: 700;
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.9);
+}
+.debug-tiktok .tt-nav .item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.debug-tiktok .tt-nav .item .icon {
+  width: 48px; height: 48px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+}
+
+/* Les overlays s'affichent seulement si le JS les injecte (URL ?debug=1 / ?tiktok=1).
+   En mode capture (render MP4 final) le JS ne les injecte pas — donc pas besoin de les cacher ici.
+   Pour un test de frame AVEC overlay, passer --tiktok au render.js. */
+
+/* ==========================================================================
+   Composants
+   ========================================================================== */
+
+/* -------- Badge verdict -------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 36px;
+  border-radius: var(--r-md);
+  font-family: 'Inter';
+  font-weight: 700;
+  font-size: 44px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-white);
+  box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+}
+.badge--danger   { background: var(--c-danger);  color: var(--c-white); box-shadow: 0 8px 0 var(--c-danger-shadow); }
+.badge--success  { background: var(--c-success); color: var(--c-dark);  box-shadow: 0 8px 0 var(--c-success-shadow); }
+.badge--warning  { background: var(--c-warning); color: var(--c-white); box-shadow: 0 8px 0 var(--c-warning-shadow); }
+.badge--dark     { background: var(--c-dark);    color: var(--c-white); box-shadow: 0 8px 0 #000; }
+.badge--primary  { background: var(--c-primary); color: var(--c-dark);  box-shadow: 0 8px 0 var(--c-primary-shadow); }
+
+/* -------- Badge module (Schreiben etc.) -------- */
+.module-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 26px;
+  border-radius: var(--r-full);
+  font-family: 'Inter';
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.module-chip .dot {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-full);
+}
+.module-chip--schreiben  { background: rgba(88, 204, 2, 0.12);  color: var(--c-schreiben); }
+.module-chip--schreiben .dot { background: var(--c-schreiben); }
+.module-chip--lesen      { background: rgba(139, 92, 246, 0.12); color: var(--c-lesen); }
+.module-chip--horen      { background: rgba(28, 176, 246, 0.12); color: var(--c-horen); }
+.module-chip--sprechen   { background: rgba(249, 115, 22, 0.12); color: var(--c-sprechen); }
+
+/* -------- Cartes -------- */
+.card {
+  background: var(--c-white);
+  border: var(--b-default) solid var(--c-neutral-border);
+  border-radius: var(--r-xl);
+  padding: 56px;
+  box-shadow: var(--shadow-card-white);
+}
+.card--consigne {
+  background: var(--c-white);
+  border-color: var(--c-neutral-border);
+}
+.card--reponse {
+  background: var(--c-white);
+}
+.card--checklist {
+  background: var(--c-primary);
+  border-color: var(--c-primary-shadow);
+  box-shadow: 0 12px 0 var(--c-primary-shadow);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.card-header .label {
+  font-family: 'Inter';
+  font-weight: 700;
+  font-size: 30px;
+  color: #6B7280;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* -------- Highlights texte -------- */
+.hl-strike {
+  position: relative;
+  color: var(--c-error-text);
+  background: var(--c-error-highlight);
+  padding: 4px 10px;
+  border-radius: 10px;
+  text-decoration: line-through;
+  text-decoration-color: var(--c-danger);
+  text-decoration-thickness: 6px;
+}
+
+.hl-missing {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+  background: var(--c-primary);
+  color: var(--c-dark);
+  border-radius: var(--r-sm);
+  box-shadow: 0 6px 0 var(--c-primary-shadow);
+  font-weight: 800;
+}
+
+/* -------- CTA button -------- */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 72px;
+  background: var(--c-primary);
+  color: var(--c-dark);
+  border-radius: var(--r-lg);
+  font-family: 'Montserrat';
+  font-weight: 800;
+  font-size: 46px;
+  letter-spacing: 0.01em;
+  box-shadow: 0 12px 0 var(--c-primary-shadow);
+  text-transform: none;
+}
+
+/* -------- Checklist item -------- */
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 28px;
+  background: rgba(0,0,0,0.06);
+  border-radius: var(--r-md);
+  font-family: 'Inter';
+  font-weight: 700;
+  font-size: 42px;
+  color: var(--c-dark);
+}
+.check-item .box {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  border-radius: 14px;
+  background: var(--c-dark);
+  color: var(--c-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Montserrat';
+  font-weight: 900;
+  font-size: 34px;
+}
+
+/* -------- Progress dots -------- */
+.progress-dots {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+}
+.progress-dots .dot {
+  width: 56px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: rgba(35, 31, 15, 0.15);
+}
+.progress-dots .dot.active { background: var(--c-dark); }
+
+/* -------- Signature (logo bas) -------- */
+.signature {
+  position: absolute;
+  bottom: 200px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  opacity: 0.9;
+}
+.signature img { height: 60px; }
+.signature .name {
+  font-family: 'Montserrat';
+  font-weight: 800;
+  font-size: 34px;
+  color: var(--c-dark);
+  letter-spacing: -0.01em;
+}
+
+/* -------- Utilitaires animation -------- */
+.will-anim { will-change: transform, opacity; }
+
+/* Décor : gros aplat jaune décoratif hors zone critique */
+.decor-blob {
+  position: absolute;
+  width: 620px;
+  height: 620px;
+  border-radius: var(--r-full);
+  background: var(--c-primary);
+  filter: none;
+  opacity: 0.14;
+  pointer-events: none;
+}

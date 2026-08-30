@@ -1,0 +1,74 @@
+# Config voix off pour tools/generate-voiceover.py
+# Lecture : les champs Scene / Sample Context / Audio Profile sont envoyes en tete
+# du prompt API, comme fait AI Studio Composer en interne (doc §16).
+
+model: gemini-3.1-flash-tts-preview    # fallback auto sur gemini-2.5-flash-preview-tts
+
+voice: Kore                             # continuite serie (meme voix ep 01-02)
+style: Vocal Smile                      # au lieu de Newscaster : format quiz enjoue
+pace: Natural
+accent: Neutral
+temperature: 0.7                        # +0.1 vs ep 01-02 pour cote quiz
+
+output_filename: fr-03-der-die-das-madchen.wav
+
+# Silence en ms a inserer entre chaque bloc dans le WAV final.
+# Ici 5 s : place au countdown visuel entre la question et le verdict.
+# Le script sauvegarde AUSSI chaque bloc individuellement, donc modifiable apres coup.
+silence_between_blocks_ms: 5000
+
+# Scene = contexte de la prise
+scene: |
+  Voix off pour un TikTok pedagogique Deutsch Exam, episode 03 : quiz allemand
+  "der, die, ou das ?" avec le mot piege Madchen.
+  Studio traite, micro cardioide a 15 cm, aucune reverberation.
+  Debit modere a soutenu, environ 165 mots par minute : la voix parlee totale
+  (les deux blocs) doit tenir en 32 secondes maximum, pauses comprises.
+  Ton curieux et taquin sur la question, verdict sec sur DAS, articule sur la
+  regle et les exemples, teasing sur le CTA.
+
+sample_context: |
+  La locutrice ouvre un nouvel episode de la serie "Reflexes Schreiben" avec un
+  nouveau format : quiz allemand rapide. Elle attaque frontalement en allemand
+  avec le mot piege "Madchen", puis explique en francais avec une energie de
+  coach de langue. Registre pedagogique enjoue, jamais moqueur. Elle taquine
+  gentiment le viewer qui va se tromper. Aucune emphase publicitaire.
+  Aucune inflexion de bande-annonce.
+
+audio_profile: |
+  Voix off feminine francaise bilingue francais/allemand, francais metropolitain
+  standard, allemand hochdeutsch standard.
+  Ton direct, curieux et enjoue (style animatrice de quiz de langue),
+  articulation propre et incisive. Aucune emphase publicitaire.
+
+  TRES IMPORTANT — prononciation des mots allemands, avec prononciation allemande
+  native, JAMAIS francisee :
+  - Madchen ("med-chenne" avec ch palatal)
+  - der, die, das ("der", "di", "dass")
+  - Alle Worter auf "chen" sind DAS
+  - Hauschen, Katzchen, Mannchen (toutes ces terminaisons -chen prononcees a
+    l'allemande avec ich-Laut palatal)
+
+  Le "ch" allemand apres voyelle claire (ich-Laut) est un son de friction palatal,
+  pas un "ch" francais ni un "k". Le "a" umlaut se prononce comme un "e" ouvert.
+  Le mot "DAS" quand il est un verdict est prononce net et sec, avec insistance.
+
+blocks:
+  - id: 1
+    label: "setup + question (avant countdown)"
+    text: |
+      Mädchen. Ça veut dire « fille » en allemand.
+      Article : der, die, ou das ? Cinq secondes pour trouver.
+
+  - id: 2
+    label: "verdict + regle + exemples + CTA (apres countdown)"
+    text: |
+      Alors ? DAS. Das Mädchen. Presque tout le monde se trompe.
+
+      La règle est simple. Alle Wörter auf « chen » sind DAS.
+
+      Tous les mots en « chen » sont neutres. Même s'ils désignent une personne.
+
+      Regarde ces trois exemples : Das Häuschen — la petite maison. Das Kätzchen — le chaton. Das Männchen — le petit homme.
+
+      Trois pour trois. Envie de tous les autres pièges d'allemand ? Télécharge l'app Deutsch Exam.

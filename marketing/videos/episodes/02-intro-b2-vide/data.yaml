@@ -1,0 +1,102 @@
+id: fr-goethe-b2-levelupgrade-002
+themeVersion: 1.0
+templateVersion: 1.0
+language: fr
+series: reflexes-examen
+episode: 02
+episode_total: 60
+template: level_upgrade
+exam: Goethe
+level: B2
+module: Schreiben
+
+durationTargetMs: 28000
+fps: 60
+resolution: [1080, 1920]
+
+hook: "Cette introduction est parfaite. Mais elle ne dit strictement rien."
+tagline: "Reflexes Schreiben — episode 02/60"
+
+# Pédagogie
+theme: "Faiblesse d'une introduction Schreiben B2 generique + methode 3 reflexes"
+verdict: "ZERO NIVEAU B2"
+
+before:
+  text: "De nos jours, ce sujet est tres interessant et concerne beaucoup de gens."
+  probleme: "Grammaire correcte, mais aucune information, aucune position, aucun plan."
+
+reformulation:
+  regles:
+    - id: 1
+      titre: "Reformule le sujet"
+      exemple: "Le teletravail change notre rapport au travail"
+    - id: 2
+      titre: "Prends position"
+      exemple: "Je pense qu'il est benefique, malgre ses risques"
+    - id: 3
+      titre: "Annonce ton plan"
+      exemple: "(implicite dans la position)"
+
+after:
+  text: "Le teletravail change notre rapport au travail. Je pense qu'il est benefique, malgre ses risques."
+  force: "Sujet reformule + position claire + orientation d'argumentation."
+
+cta:
+  label: "Ecris ton sujet : on te donne la premiere phrase."
+  button: "Telecharger Deutsch Exam"
+
+voice:
+  enabled: true
+  lang: fr
+  model: gemini-3.1-flash-tts-preview
+  voice_name: Kore
+  style: Newscaster
+  pace: Natural
+  temperature: 0.6
+  asset: voiceover/fr-02-intro-b2-vide.wav
+
+music:
+  enabled: true
+  asset: audio/bed-music.mp3
+  # Reutilise la meme musique que ep 01 (continuite de serie)
+
+sfx:
+  # Reutilise les 6 SFX de l'ep 01 : impact, swoosh, stamp, tick, pop, ding
+  reuse_from: 01-hors-sujet
+
+subtitles:
+  enabled: true
+  asset: subtitles/fr-02-intro-b2-vide.srt
+
+cover:
+  title: "CETTE INTRO NE DIT RIEN"
+  frameMs: 4200
+  # Frame a extraire : verdict "ZERO B2" visible
+
+sources:
+  - type: exam-format
+    reference: "Goethe Zertifikat B2 - Schreiben Teil 1 (Forumsbeitrag, Argumentation)"
+  - type: pedagogy
+    reference: "docs/db/modules/04_examens_exercices_corrections.md"
+
+approvals:
+  pedagogy: pending
+  brand: pending
+  legal: not-required
+
+publication:
+  primary_channel: TikTok
+  fallback_channels: [Reels, YouTube Shorts]
+  hashtags_fr:
+    - "#deutschexam"
+    - "#goetheB2"
+    - "#schreiben"
+    - "#allemand"
+    - "#introduction"
+  caption_fr: "Ton intro B2 est correcte mais vide ? La methode 3 reflexes qui la reecrit en 20 secondes ⬇️"
+  hashtags_en:
+    - "#deutschexam"
+    - "#learngerman"
+    - "#germanexam"
+    - "#B2"
+  caption_en: "Your B2 intro is grammatically fine but says nothing? The 3-step rewrite that saves it ⬇️"

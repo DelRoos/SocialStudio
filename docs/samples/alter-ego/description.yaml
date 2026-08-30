@@ -1,0 +1,136 @@
+pitch: "Alter Ego génère des personas IA cohérents à partir d'un brief pour tester des concepts marketing avant de dépenser un euro."
+
+mission: |
+  Rendre le test consommateur accessible aux fondateurs solo et petites équipes qui n'ont ni le budget ni le temps d'un focus group IRL. Un persona IA en 30 secondes, testé sur 100 pitchs en 1 heure.
+
+problem: |
+  Les startups tuent 60% de leurs features par manque de test consommateur. Un focus group physique coûte 3-8k€, prend 3 semaines, mobilise 6 personnes. Résultat : les équipes se contentent d'intuitions ou de sondages Typeform sans profondeur. 42% des lancements échouent pour cette raison.
+
+positioning: |
+  Pour les product managers et founders qui itèrent vite, Alter Ego est la plateforme de test consommateur IA qui donne un feedback qualitatif en 30 secondes, contrairement aux instituts d'étude qui prennent 3 semaines et coûtent 5000€ par étude.
+
+targetAudience: |
+  Product managers et founders de startups 3-30 personnes, series pré-seed à A. 25-45 ans, tech-savvy, familiers de Notion/Figma/Linear. Anglophones ou francophones. Basés US, EU, LATAM. Budget outillage 50-500€/mois par utilisateur.
+
+personas:
+  - name: "Camille-PM"
+    description: |
+      31 ans, senior PM dans une fintech B2B parisienne, doit valider 2-3 hypothèses feature par sprint. Frustrée par les intercom feedbacks biaisés. Traîne sur LinkedIn produits + Lenny's newsletter.
+  - name: "Marcus-founder"
+    description: |
+      38 ans, founder solo d'une health-tech seed San Francisco, code lui-même. Zero temps pour recruter des testeurs, veut valider un pricing avant de lancer. Twitter/X + Indie Hackers.
+  - name: "Aïcha-strategy"
+    description: |
+      29 ans, consultante en stratégie freelance, prépare des personas pour ses clients (agences pubs). Alter Ego = outil pro qu'elle refacture. Slack communautés + LinkedIn.
+
+toneOfVoice: "sophistiqué, précis, innovant, sobre"
+
+toneReferences: "Inspirés du ton de Linear et Superhuman, on évite le ton startup casual à la Basecamp ou Duolingo."
+
+targetEmotions:
+  - "confiant"
+  - "malin"
+  - "en contrôle"
+  - "en avance"
+  - "outillé"
+
+rationalBenefits:
+  - "100x moins cher qu'un focus group physique (49€ vs 5000€)"
+  - "Test en 30 secondes vs 3 semaines de recrutement"
+  - "Personas cohérents multi-session (mémoire persistante)"
+  - "Export CSV/PDF pour partage avec l'équipe"
+
+emotionalBenefits:
+  - "Je décide en connaissance de cause"
+  - "Je ne perds plus de temps à recruter des testeurs"
+  - "Je peux challenger mon co-founder avec des données"
+  - "Je pilote au feeling assumé, pas au feeling caché"
+
+keyFeatures:
+  - "Génération de personas IA en 30s depuis un brief 1-page"
+  - "Test conversationnel en profondeur (5-15 échanges)"
+  - "Mémoire persistante par persona (multi-sessions cohérentes)"
+  - "Détection automatique de biais dans les questions"
+  - "Bibliothèque de 40+ archétypes vérifiés sociologiquement"
+  - "Export CSV / PDF avec verbatims clés"
+  - "Partage async avec l'équipe (lien privé, commentaires)"
+
+uniqueSellingPoints:
+  - "Seule plateforme avec mémoire persistante par persona (concurrents = one-shot)"
+  - "Archétypes validés par sociologues consultants (Sciences Po, HEC)"
+  - "Détection de biais dans les questions posées (algo propriétaire)"
+  - "Prix abordable pour un solo founder (49€/mois)"
+
+socialProof:
+  - "3200 utilisateurs actifs mensuels (Q3 2026)"
+  - "Note 4.6/5 sur Product Hunt (launch top 3)"
+  - "Utilisé par des équipes chez Shopify, Notion, Deel"
+  - "Cité dans Lenny's Newsletter comme outil PM 2026"
+
+objections:
+  - objection: "Les personas IA ne remplacent pas de vrais utilisateurs"
+    counter: "Non — mais ils remplacent l'intuition + les Typeform biaisés"
+  - objection: "49€/mois c'est cher pour un test"
+    counter: "= 0.98€ par test conversationnel de 30s vs 300€ recruté"
+  - objection: "Comment on sait que le persona n'invente pas ?"
+    counter: "Archétypes validés sociologiquement + citations sourcées"
+  - objection: "J'ai déjà des vrais users qui me parlent"
+    counter: "Alter Ego = pour tester avant de mobiliser leur temps"
+
+preferredCTAs:
+  - "Génère ton premier persona"
+  - "Essaie 3 personas gratuits"
+  - "Book une démo avec l'équipe"
+
+originStory: |
+  Anna, la fondatrice, a passé 8 ans en institut d'études qualitatives. Elle voyait les mêmes fondateurs demander des études à 5k€ juste pour valider un pricing. Une nuit d'insomnie en 2024, elle a bricolé un GPT-4 custom avec un persona basé sur ses interviews terrain. Quand 3 amis l'ont utilisé et ont sauté leur focus group, elle a vu le pattern. Alter Ego est née en janvier 2025.
+
+competitors:
+  - "Synthetic Users — même concept mais UX moins fluide, prix 3x supérieur"
+  - "UserInterviews — plateforme de vrais testeurs, focus plus complexe"
+  - "Typeform + GPT — bricolage manuel, pas de cohérence multi-session"
+
+wordsToUse:
+  - "persona"
+  - "archétype"
+  - "test conversationnel"
+  - "cohérence multi-session"
+  - "biais cognitifs"
+  - "verbatim"
+  - "hypothèse produit"
+  - "focus group"
+  - "insight"
+  - "signal faible"
+
+wordsToAvoid:
+  - "révolutionnaire"
+  - "IA magique"
+  - "remplace les humains"
+  - "instant magique"
+  - "1-click"
+  - "no-code"
+  - "solution ultime"
+  - "gamechanger"
+
+businessModel: |
+  Freemium avec 3 personas gratuits, puis 49€/mois solo ou 199€/mois team (jusqu'à 5 sièges). Enterprise sur devis (SSO + audit trail + custom archétypes). LTV cible 24 mois. Free trial 14 jours sans carte.
+
+languages:
+  - "EN"
+  - "FR"
+
+markets:
+  - "United States"
+  - "United Kingdom"
+  - "France"
+  - "Germany"
+  - "Brazil"
+
+signaturePhrases:
+  - "Teste avant de coder"
+  - "Un persona en 30 secondes"
+  - "L'insight avant l'intuition"
+  - "Le focus group qui tient dans un onglet"
+
+briefContext: |
+  Product Hunt launch prévu le 15 septembre 2026. Cible : monter à 500 users payants sur les 60 premiers jours. Deadline hard le 12 septembre pour les assets. Budget promo 2000€ sur les 30 jours post-launch (X ads + LinkedIn boost).

@@ -1,0 +1,99 @@
+id: fr-goethe-b1-exammethod-001
+themeVersion: 1.0
+templateVersion: 1.0
+language: fr
+series: reflexes-examen
+template: exam_method
+exam: Goethe
+level: B1-B2
+module: Schreiben
+
+durationTargetMs: 28000
+fps: 30
+resolution: [1080, 1920]
+
+hook: "Ton allemand est correct. Ta réponse, elle, est hors sujet."
+tagline: "3 réflexes Schreiben — épisode 01/15"
+
+# Contenu pédagogique principal
+consigne:
+  original: "Écris à Anna : explique pourquoi tu ne peux pas venir, propose une autre date, demande confirmation."
+  points_attendus:
+    - "Raison précise du refus"
+    - "Proposition d'une nouvelle date concrète"
+    - "Demande de confirmation"
+
+reponse_faible:
+  text: "Hallo Anna, ich kann heute leider nicht kommen. Ich habe zu viel Arbeit im Büro und bin sehr müde. Es war eine schwierige Woche."
+  passage_hors_sujet: "Ich habe zu viel Arbeit im Büro und bin sehr müde."
+
+verdict:
+  label: "HORS SUJET"
+  couleur: danger
+
+checklist:
+  titre: "Checklist Schreiben"
+  items:
+    - id: 1
+      titre: "Destinataire"
+      sous_titre: "À qui j'écris et quel ton j'utilise"
+    - id: 2
+      titre: "Objectif"
+      sous_titre: "Le résultat que je veux obtenir"
+    - id: 3
+      titre: "3 points de la consigne"
+      sous_titre: "Chaque point doit apparaître dans la réponse"
+
+cta:
+  label: "Enregistre cette checklist avant ton prochain Schreiben."
+  button: "Télécharger Deutsch Exam"
+
+voice:
+  enabled: true
+  lang: fr
+  asset: voiceover/fr-01-hors-sujet.wav
+  # cf. script.md pour le texte exact et le minutage
+
+music:
+  enabled: true
+  mood: "tension pédagogique, tempo moyen"
+  reference: "beat pédagogique type Duolingo, 90-100 BPM"
+  # cf. audio-brief.md
+
+subtitles:
+  enabled: true
+  asset: subtitles/fr-01-hors-sujet.srt
+
+cover:
+  title: "TA RÉPONSE EST HORS SUJET"
+  frameMs: 800
+  # frame timestamp à extraire pour la miniature
+
+sources:
+  - type: exam-format
+    reference: "Goethe Zertifikat B1 - Schreiben Teil 2 (informal letter)"
+  - type: pedagogy
+    reference: "docs/db/modules/04_examens_exercices_corrections.md"
+
+approvals:
+  pedagogy: pending
+  brand: pending
+  legal: not-required
+
+# Métadonnées de publication
+publication:
+  primary_channel: TikTok
+  fallback_channels: [Reels, YouTube Shorts]
+  hashtags_fr:
+    - "#deutschexam"
+    - "#goetheB1"
+    - "#schreiben"
+    - "#allemand"
+    - "#examen"
+  caption_fr: "Ton allemand est correct, mais ta réponse rate le sujet ? La checklist qui sauve ton Schreiben ⬇️"
+  hashtags_en:
+    - "#deutschexam"
+    - "#learngerman"
+    - "#germanexam"
+    - "#B1"
+  caption_en: "Your German is fine — but your answer is off-topic. The checklist that saves your Schreiben ⬇️"

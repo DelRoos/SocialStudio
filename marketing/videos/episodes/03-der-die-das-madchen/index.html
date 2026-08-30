@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>DE — 03 · Mädchen : der, die, ou das ?</title>
+  <link rel="stylesheet" href="../../engine/tokens.css" />
+  <script src="../../engine/timeline.js"></script>
+  <style>
+    /* ============================================================
+       Épisode 03 · quiz_reveal — 41.5s @ 60fps
+       Voice-driven Whisper. Voice fast (atempo 1.22), adelay 0.
+       6 scenes : HOOK · QUESTION · COUNTDOWN · REVEAL · REGLE · EXEMPLES · CTA
+       ============================================================ */
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       SCENE 1 · HOOK + QUESTION · fond dark
+       ============================================================ */
+    #s1 { background: var(--c-dark); }
+    #s1 .blob { position: absolute; border-radius: 50%; filter: blur(2px); }
+    #s1 .blob.a { width: 700px; height: 700px; top: -200px; left: -260px; background: var(--c-primary); opacity: 0.10; }
+    #s1 .blob.b { width: 600px; height: 600px; top: 60%; right: -240px; background: var(--c-info); opacity: 0.08; }
+
+    #s1 .module-top {
+      position: absolute;
+      top: 180px; left: 50%;
+      transform: translateX(-50%);
+    }
+
+    #s1 .word-hero-wrap {
+      position: absolute;
+      top: 340px;
+      left: 72px; right: 216px;
+      text-align: center;
+    }
+    #s1 .word-hero {
+      font-size: 180px;
+    }
+    #s1 .subtitle {
+      margin-top: 18px;
+      font-family: 'Inter';
+      font-weight: 500;
+      font-size: 34px;
+      color: rgba(255, 255, 255, 0.6);
+      font-style: italic;
+    }
+    #s1 .subtitle .word-fr {
+      color: var(--c-primary);
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    #s1 .question-line {
+      position: absolute;
+      top: 720px;
+      left: 72px; right: 216px;
+      text-align: center;
+      color: var(--c-white);
+      font-family: 'Montserrat';
+      font-weight: 700;
+      font-size: 42px;
+      opacity: 0;
+    }
+
+    #s1 .quiz-buttons {
+      position: absolute;
+      top: 830px;
+      left: 72px; right: 216px;
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+    }
+    #s1 .quiz-btn {
+      flex: 1;
+      max-width: 240px;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    #s1 .quiz-btn.der-hint { color: var(--c-info); }
+    #s1 .quiz-btn.die-hint { color: var(--c-danger); }
+    #s1 .quiz-btn.das-hint { color: var(--c-success); }
+
+    #s1 .timer-chip {
+      position: absolute;
+      top: 1040px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 32px;
+      background: rgba(255, 204, 0, 0.15);
+      border: 3px solid var(--c-primary);
+      border-radius: 999px;
+      font-family: 'Inter';
+      font-weight: 900;
+      font-size: 38px;
+      color: var(--c-primary);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    #s1 .timer-chip .clock { font-size: 42px; }
+
+    /* ============================================================
+       SCENE 2 · COUNTDOWN · fond dark
+       ============================================================ */
+    #s2 { background: var(--c-dark); }
+    #s2 .blob { position: absolute; border-radius: 50%; filter: blur(2px); }
+    #s2 .blob.a { width: 800px; height: 800px; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--c-primary); opacity: 0.08; }
+
+    /* Question reste visible en petit en haut */
+    #s2 .word-mini {
+      position: absolute;
+      top: 200px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 82px;
+      color: var(--c-white);
+      opacity: 0.55;
+    }
+    #s2 .quiz-buttons-mini {
+      position: absolute;
+      top: 340px;
+      left: 72px; right: 216px;
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+    }
+    #s2 .quiz-btn {
+      flex: 1;
+      max-width: 200px;
+      font-size: 48px;
+      padding: 20px 16px;
+      opacity: 0.5;
+    }
+
+    /* Le compteur geant */
+    #s2 .countdown-wrap {
+      position: absolute;
+      top: 640px;
+      left: 0; right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 480px;
+    }
+    #s2 .big-countdown {
+      font-size: 360px;
+      color: var(--c-primary);
+      opacity: 0;
+      transform: scale(0.6);
+    }
+
+    #s2 .countdown-label {
+      position: absolute;
+      top: 1180px;
+      left: 72px; right: 216px;
+      text-align: center;
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 36px;
+      color: rgba(255, 255, 255, 0.5);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       SCENE 3 · REVEAL · fond app-bg
+       ============================================================ */
+    #s3 { background: var(--c-app-bg); }
+    #s3 .blob { position: absolute; border-radius: 50%; filter: blur(2px); }
+    #s3 .blob.a { width: 700px; height: 700px; top: -240px; right: -260px; background: var(--c-success); opacity: 0.10; }
+
+    #s3 .verdict-banner {
+      position: absolute;
+      top: 200px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      background: var(--c-success);
+      color: var(--c-white);
+      padding: 22px 44px 26px 44px;
+      border-radius: 22px;
+      box-shadow: 0 14px 0 var(--c-success-shadow);
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 56px;
+      letter-spacing: 0.02em;
+    }
+
+    #s3 .das-mot {
+      position: absolute;
+      top: 480px;
+      left: 72px; right: 216px;
+      text-align: center;
+      font-family: 'Montserrat';
+      font-weight: 900;
+      line-height: 1.02;
+    }
+    #s3 .das-mot .das-tag {
+      display: inline-block;
+      background: var(--c-success);
+      color: var(--c-white);
+      padding: 16px 32px 22px 32px;
+      border-radius: 22px;
+      box-shadow: 0 12px 0 var(--c-success-shadow);
+      font-size: 120px;
+      letter-spacing: 0.02em;
+      opacity: 0;
+      transform: scale(0);
+      margin-right: 20px;
+      vertical-align: middle;
+    }
+    #s3 .das-mot .mot {
+      display: inline-block;
+      color: var(--c-dark);
+      font-size: 140px;
+      vertical-align: middle;
+      opacity: 0;
+    }
+
+    #s3 .buttons-reveal {
+      position: absolute;
+      top: 840px;
+      left: 72px; right: 216px;
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+    }
+    #s3 .quiz-btn {
+      flex: 1;
+      max-width: 220px;
+      font-size: 56px;
+      opacity: 0.85;
+    }
+
+    #s3 .comment {
+      position: absolute;
+      top: 1080px;
+      left: 72px; right: 216px;
+      text-align: center;
+      font-family: 'Inter';
+      font-weight: 700;
+      font-size: 42px;
+      color: var(--c-dark);
+      line-height: 1.24;
+      opacity: 0;
+    }
+    #s3 .comment b { color: var(--c-danger); font-weight: 900; }
+
+    #s3 .confetti-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* ============================================================
+       SCENE 4 · REGLE + EXEMPLES · fond app-bg
+       ============================================================ */
+    #s4 { background: var(--c-app-bg); }
+    #s4 .blob { position: absolute; border-radius: 50%; filter: blur(2px); }
+    #s4 .blob.a { width: 700px; height: 700px; top: -200px; left: -260px; background: var(--c-primary); opacity: 0.10; }
+
+    #s4 .rule-title {
+      position: absolute;
+      top: 200px;
+      left: 72px; right: 216px;
+      text-align: center;
+      font-family: 'Inter';
+      font-weight: 800;
+      font-size: 30px;
+      color: rgba(35, 31, 15, 0.62);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #s4 .rule-pill-wrap {
+      position: absolute;
+      top: 300px;
+      left: 72px; right: 216px;
+      text-align: center;
+    }
+    #s4 .rule-pill {
+      opacity: 0;
+      transform: scale(0.7);
+      font-size: 54px;
+    }
+    #s4 .rule-fr {
+      position: absolute;
+      top: 550px;
+      left: 72px; right: 216px;
+      text-align: center;
+      font-family: 'Inter';
+      font-weight: 600;
+      font-size: 36px;
+      color: rgba(35, 31, 15, 0.72);
+      line-height: 1.30;
+      opacity: 0;
+    }
+
+    #s4 .examples {
+      position: absolute;
+      top: 780px;
+      left: 72px; right: 216px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    #s4 .example-card {
+      opacity: 0;
+      transform: translateX(-40px);
+    }
+
+    /* ============================================================
+       SCENE 5 · CTA · fond dark
+       ============================================================ */
+    #s5 { background: var(--c-dark); }
+    #s5 .blob { position: absolute; border-radius: 50%; filter: blur(2px); }
+    #s5 .blob.a { width: 900px; height: 900px; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--c-primary); opacity: 0.08; }
+    #s5 .blob.b { width: 500px; height: 500px; bottom: 200px; right: -180px; background: var(--c-danger); opacity: 0.06; }
+
+    #s5 .confetti-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    #s5 .three-out-of-three {
+      position: absolute;
+      top: 260px;
+      left: 72px; right: 216px;
+      text-align: center;
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 62px;
+      color: var(--c-white);
+      opacity: 0;
+    }
+    #s5 .three-out-of-three .checks {
+      display: block;
+      margin-top: 20px;
+      font-size: 68px;
+      letter-spacing: 20px;
+    }
+    #s5 .three-out-of-three .checks .c {
+      display: inline-block;
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    #s5 .cta-title {
+      position: absolute;
+      top: 620px;
+      left: 72px; right: 216px;
+      text-align: center;
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 72px;
+      line-height: 1.08;
+      color: var(--c-white);
+      letter-spacing: -0.02em;
+      opacity: 0;
+    }
+    #s5 .cta-title .yellow {
+      background: var(--c-primary);
+      padding: 4px 18px;
+      border-radius: 14px;
+      color: var(--c-dark);
+    }
+
+    #s5 .cta-btn-wrap {
+      position: absolute;
+      top: 1000px;
+      left: 72px; right: 216px;
+      display: flex;
+      justify-content: center;
+      opacity: 0;
+    }
+    #s5 .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      padding: 30px 56px;
+      background: var(--c-primary);
+      color: var(--c-dark);
+      border-radius: var(--r-lg);
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 46px;
+      box-shadow: 0 14px 0 var(--c-primary-shadow);
+    }
+    #s5 .cta-btn .arrow { font-size: 42px; }
+
+    #s5 .signature-block {
+      position: absolute;
+      bottom: 400px;
+      left: 72px; right: 216px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      opacity: 0;
+    }
+    #s5 .signature-block img { height: 64px; }
+    #s5 .signature-block .name {
+      font-family: 'Montserrat';
+      font-weight: 900;
+      font-size: 38px;
+      color: var(--c-white);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+
+    <!-- ============= SCENE 1 · HOOK + QUESTION ============= -->
+    <section id="s1" class="scene">
+      <div class="blob a"></div>
+      <div class="blob b"></div>
+
+      <div class="module-top">
+        <div class="module-chip module-chip--horen">
+          <span class="dot"></span>Quiz allemand · A2-B1
+        </div>
+      </div>
+
+      <div class="word-hero-wrap">
+        <div class="word-hero" id="s1-hero">Mädchen</div>
+        <div class="subtitle" id="s1-sub">« <span class="word-fr">fille</span> » en allemand</div>
+      </div>
+
+      <div class="question-line" id="s1-question">Article ?</div>
+
+      <div class="quiz-buttons">
+        <div class="quiz-btn der-hint" id="btn-der">DER</div>
+        <div class="quiz-btn die-hint" id="btn-die">DIE</div>
+        <div class="quiz-btn das-hint" id="btn-das">DAS</div>
+      </div>
+
+      <div class="timer-chip" id="s1-timer"><span class="clock">⏱</span>5 SECONDES</div>
+    </section>
+
+    <!-- ============= SCENE 2 · COUNTDOWN ============= -->
+    <section id="s2" class="scene">
+      <div class="blob a"></div>
+
+      <div class="word-mini">Mädchen</div>
+
+      <div class="quiz-buttons-mini">
+        <div class="quiz-btn">DER</div>
+        <div class="quiz-btn">DIE</div>
+        <div class="quiz-btn">DAS</div>
+      </div>
+
+      <div class="countdown-wrap">
+        <div class="big-countdown" id="cd5">5</div>
+        <div class="big-countdown" id="cd4" style="position:absolute">4</div>
+        <div class="big-countdown" id="cd3" style="position:absolute">3</div>
+        <div class="big-countdown" id="cd2" style="position:absolute">2</div>
+        <div class="big-countdown" id="cd1" style="position:absolute">1</div>
+      </div>
+
+      <div class="countdown-label">Choisis vite...</div>
+    </section>
+
+    <!-- ============= SCENE 3 · REVEAL ============= -->
+    <section id="s3" class="scene">
+      <div class="blob a"></div>
+      <div class="confetti-container" id="s3-confetti"></div>
+
+      <div class="verdict-banner" id="s3-banner">✓ CORRECT : DAS</div>
+
+      <div class="das-mot">
+        <span class="das-tag" id="s3-das">DAS</span>
+        <span class="mot" id="s3-mot">Mädchen</span>
+      </div>
+
+      <div class="buttons-reveal">
+        <div class="quiz-btn wrong" id="rev-der">DER<span class="strike-x" id="x-der">✗</span></div>
+        <div class="quiz-btn wrong" id="rev-die">DIE<span class="strike-x" id="x-die">✗</span></div>
+        <div class="quiz-btn correct" id="rev-das">DAS</div>
+      </div>
+
+      <div class="comment" id="s3-comment">
+        Presque tout le monde se <b>trompe</b>.
+      </div>
+    </section>
+
+    <!-- ============= SCENE 4 · REGLE + EXEMPLES ============= -->
+    <section id="s4" class="scene">
+      <div class="blob a"></div>
+
+      <div class="rule-title" id="s4-title">✏️ La règle</div>
+
+      <div class="rule-pill-wrap">
+        <div class="rule-pill" id="s4-pill">
+          Alle Wörter auf <em>-chen</em> sind <em>DAS</em>.
+        </div>
+      </div>
+
+      <div class="rule-fr" id="s4-rule-fr">
+        Tous les mots en « -chen » sont neutres.<br />
+        Même s'ils désignent une personne.
+      </div>
+
+      <div class="examples">
+        <div class="example-card" id="ex1">
+          <span class="emoji">🏡</span>
+          <div>
+            <span>das Häuschen</span>
+            <span class="word-fr">la petite maison</span>
+          </div>
+        </div>
+        <div class="example-card" id="ex2">
+          <span class="emoji">🐱</span>
+          <div>
+            <span>das Kätzchen</span>
+            <span class="word-fr">le chaton</span>
+          </div>
+        </div>
+        <div class="example-card" id="ex3">
+          <span class="emoji">🧍‍♂️</span>
+          <div>
+            <span>das Männchen</span>
+            <span class="word-fr">le petit homme</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= SCENE 5 · CTA ============= -->
+    <section id="s5" class="scene">
+      <div class="blob a"></div>
+      <div class="blob b"></div>
+
+      <div class="confetti-container" id="s5-confetti"></div>
+
+      <div class="three-out-of-three" id="s5-three">
+        Trois pour trois ?
+        <span class="checks">
+          <span class="c" id="chk1">✅</span>
+          <span class="c" id="chk2">✅</span>
+          <span class="c" id="chk3">✅</span>
+        </span>
+      </div>
+
+      <div class="cta-title" id="s5-title">
+        Envie de tous les <span class="yellow">pièges</span> allemand ?
+      </div>
+
+      <div class="cta-btn-wrap" id="s5-cta-wrap">
+        <div class="cta-btn" id="s5-cta">
+          <span>Télécharger l'app</span>
+          <span class="arrow">→</span>
+        </div>
+      </div>
+
+      <div class="signature-block" id="s5-sig">
+        <img src="../../../assets/logo_no_bg.png" alt="Deutsch Exam" />
+        <div class="name">Deutsch Exam</div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* =========================================================
+       Timeline · Episode 03 · voice-aligne (Whisper fast v22%)
+       Voice mix (adelay 0) :
+         0.00  "Madchen" hero
+         1.86  "fille" (sub)
+         3.14  "article"
+         4.10  "der" (btn slide)
+         5.16  "die" (btn slide)
+         6.60  "das" question (btn slide)
+         6.92  "cinq secondes" (chip)
+         [SILENCE 9.00-14.00 : countdown 5-4-3-2-1]
+         14.00 "alors" (transition reveal)
+         15.20 "DAS" verdict
+         16.16 "das Madchen"
+         17.44 "presque tout le monde se trompe"
+         19.06 "la regle est simple"
+         20.44 "Alle Worter auf chen sind DAS"
+         23.76 "Tous les mots en chen sont neutres"
+         26.14 "meme s ils designent une personne"
+         27.74 "Regarde ces trois exemples"
+         29.40 "das Hauschen"
+         30.72 "la petite maison"
+         31.66 "das Katzchen"
+         33.44 "le chaton"
+         33.82 "das Mannchen"
+         35.34 "le petit homme"
+         36.74 "trois pour trois"
+         37.42 "envie de tous les pieges d'allemand"
+         39.04 "telecharge l'app Deutsch Exam"
+       ========================================================= */
+    (async function () {
+      const D = window.DE;
+      const { Timeline, Apply, prep, ready } = D;
+
+      const DURATION = 41500;
+      const FPS = 60;
+
+      await ready(async () => {
+        const tl = new Timeline({ durationMs: DURATION, fps: FPS });
+
+        // ---------- Helpers ----------
+        const show = (sel, ms, dur = 240) =>
+          tl.tween(ms, dur, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+        const hide = (sel, ms, dur = 240) =>
+          tl.tween(ms, dur, sel, Apply.opacity, 1, 0, 'number', 'easeOut');
+        const slideUp = (sel, ms, dur = 460, from = 50) => {
+          prep(sel, { opacity: 0, ty: from });
+          tl.tween(ms, dur, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+          tl.tween(ms, dur, sel, Apply.ty, from, 0, 'number', 'easeOut');
+        };
+        const slideDown = (sel, ms, dur = 460, from = -40) => {
+          prep(sel, { opacity: 0, ty: from });
+          tl.tween(ms, dur, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+          tl.tween(ms, dur, sel, Apply.ty, from, 0, 'number', 'easeOut');
+        };
+        const popIn = (sel, ms, dur = 460, fromScale = 0.6) => {
+          prep(sel, { opacity: 0, scale: fromScale, ty: 10 });
+          tl.tween(ms, dur, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+          tl.tween(ms, dur, sel, Apply.scale, fromScale, 1, 'number', 'bounceOut');
+          tl.tween(ms, dur, sel, Apply.ty, 10, 0, 'number', 'bounceOut');
+        };
+        const drift = (sel, per, rotMax = 6, yAmp = 12) => {
+          tl.add({
+            from: 0, to: DURATION, target: sel,
+            apply: (el, _v, _e, _t, nowMs) => {
+              const p = (nowMs || 0) / per;
+              const rot = Math.sin(p * Math.PI * 2) * rotMax;
+              const y = Math.cos(p * Math.PI * 2 * 0.6) * yAmp;
+              el.style.transform = `translate3d(0, ${y}px, 0) rotate(${rot}deg)`;
+            },
+            fromVal: 0, toVal: 1, type: 'number', hold: 'end',
+          });
+        };
+
+        // Init masquage scenes
+        for (const id of ['#s1', '#s2', '#s3', '#s4', '#s5']) {
+          prep(id, { opacity: 0 });
+        }
+
+        // Ambient blobs
+        drift('#s1 .blob.a', 12000, 5, 10);
+        drift('#s1 .blob.b', 9000, 6, 12);
+        drift('#s2 .blob.a', 18000, 4, 14);
+        drift('#s3 .blob.a', 14000, 5, 10);
+        drift('#s4 .blob.a', 15000, 5, 12);
+        drift('#s5 .blob.a', 22000, 3, 16);
+        drift('#s5 .blob.b', 11000, 6, 12);
+
+        // ============================================================
+        // SCENE 1 · HOOK + QUESTION · 0 -> 9000
+        // ============================================================
+        show('#s1', 0);
+        slideDown('#s1 .module-top', 100, 400, -30);
+
+        // Mot Madchen scale bounce voix "Madchen" @ 0
+        prep('#s1-hero', { opacity: 0, scale: 0.4 });
+        tl.tween(0, 500, '#s1-hero', Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(0, 550, '#s1-hero', Apply.scale, 0.4, 1.15, 'number', 'bounceOut');
+        tl.tween(550, 220, '#s1-hero', Apply.scale, 1.15, 1.0, 'number', 'easeOut');
+
+        // Sub "fille en allemand" voix "fille" @ 1.86
+        slideUp('#s1-sub', 1700, 460, 20);
+
+        // Question ligne "Article ?" voix "article" @ 3.14
+        show('#s1-question', 3050, 300);
+
+        // Boutons DER/DIE/DAS staggered voix @ 4.10 / 5.16 / 6.60
+        const popBtn = (sel, ms) => {
+          tl.tween(ms, 380, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+          tl.tween(ms, 420, sel, Apply.ty, 30, 0, 'number', 'bounceOut', 'end');
+        };
+        popBtn('#btn-der', 4000);
+        popBtn('#btn-die', 5060);
+        popBtn('#btn-das', 6500);
+
+        // Timer chip "5 SECONDES" voix @ 6.92
+        tl.tween(6900, 450, '#s1-timer', Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(6900, 500, '#s1-timer', Apply.scale, 0, 1.1, 'number', 'bounceOut');
+        tl.tween(7400, 200, '#s1-timer', Apply.scale, 1.1, 1.0, 'number', 'easeOut');
+
+        hide('#s1', 8800);
+
+        // ============================================================
+        // SCENE 2 · COUNTDOWN · 9000 -> 14000 (5s exact)
+        // ============================================================
+        show('#s2', 9000);
+
+        // 5 chiffres pop staggered 1s chacun, disparaissent avec fade+scale
+        const showCountdown = (sel, startMs) => {
+          prep(sel, { opacity: 0, scale: 0.6 });
+          tl.tween(startMs, 200, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+          tl.tween(startMs, 300, sel, Apply.scale, 0.6, 1.05, 'number', 'bounceOut');
+          tl.tween(startMs + 300, 200, sel, Apply.scale, 1.05, 1.0, 'number', 'easeOut');
+          // Sortie apres 800ms
+          tl.tween(startMs + 800, 200, sel, Apply.opacity, 1, 0, 'number', 'easeIn');
+          tl.tween(startMs + 800, 200, sel, Apply.scale, 1.0, 1.5, 'number', 'easeIn');
+        };
+        showCountdown('#cd5', 9000);
+        showCountdown('#cd4', 10000);
+        showCountdown('#cd3', 11000);
+        showCountdown('#cd2', 12000);
+        showCountdown('#cd1', 13000);
+
+        hide('#s2', 13900);
+
+        // ============================================================
+        // SCENE 3 · REVEAL · 14000 -> 19000
+        // ============================================================
+        show('#s3', 14000);
+
+        // "Alors ?" @ 14.00 -> transition wipe
+        // Banner "CORRECT DAS" pop @ 15.20 (voix "DAS" verdict)
+        tl.tween(15100, 500, '#s3-banner', Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(15100, 550, '#s3-banner', Apply.scale, 0, 1.1, 'number', 'bounceOut');
+        tl.tween(15650, 220, '#s3-banner', Apply.scale, 1.1, 1.0, 'number', 'easeOut');
+
+        // DAS tag apparait AVANT le mot (voix "Das Madchen" @ 16.16)
+        tl.tween(15900, 480, '#s3-das', Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(15900, 520, '#s3-das', Apply.scale, 0, 1.15, 'number', 'bounceOut');
+        tl.tween(16420, 200, '#s3-das', Apply.scale, 1.15, 1.0, 'number', 'easeOut');
+
+        // Mot "Madchen" apparait apres DAS
+        tl.tween(16200, 400, '#s3-mot', Apply.opacity, 0, 1, 'number', 'easeOut');
+
+        // Boutons reveal : DER + DIE se barrent
+        tl.tween(15200, 320, '#x-der', Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(15200, 380, '#x-der', Apply.scale, 0.4, 1.2, 'number', 'bounceOut');
+        tl.tween(15580, 200, '#x-der', Apply.scale, 1.2, 1.0, 'number', 'easeOut');
+
+        tl.tween(15400, 320, '#x-die', Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(15400, 380, '#x-die', Apply.scale, 0.4, 1.2, 'number', 'bounceOut');
+        tl.tween(15780, 200, '#x-die', Apply.scale, 1.2, 1.0, 'number', 'easeOut');
+
+        // Confetti burst
+        D.confettiRain(tl, '#s3-confetti', 15200, 30, 3500);
+
+        // Comment "Presque tout le monde se trompe" voix @ 17.44
+        slideUp('#s3-comment', 17300, 480, 30);
+
+        hide('#s3', 18800);
+
+        // ============================================================
+        // SCENE 4 · REGLE + EXEMPLES · 19000 -> 36000
+        // ============================================================
+        show('#s4', 19000);
+
+        // Titre "La regle" voix "la regle est simple" @ 19.06
+        show('#s4-title', 19060, 400);
+
+        // Pastille regle voix "Alle Worter auf chen sind DAS" @ 20.44
+        tl.tween(20340, 500, '#s4-pill', Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(20340, 560, '#s4-pill', Apply.scale, 0.7, 1.08, 'number', 'bounceOut');
+        tl.tween(20900, 220, '#s4-pill', Apply.scale, 1.08, 1.0, 'number', 'easeOut');
+
+        // Traduction FR voix "Tous les mots en chen sont neutres" @ 23.76
+        show('#s4-rule-fr', 23660, 400);
+
+        // Exemples staggered - voix "das Hauschen" @ 29.40, Katzchen @ 31.66, Mannchen @ 33.82
+        const popEx = (sel, ms) => {
+          tl.tween(ms, 460, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+          tl.tween(ms, 500, sel, Apply.tx, -40, 0, 'number', 'bounceOut', 'end');
+        };
+        popEx('#ex1', 29300);
+        popEx('#ex2', 31560);
+        popEx('#ex3', 33720);
+
+        hide('#s4', 35800);
+
+        // ============================================================
+        // SCENE 5 · CTA · 36000 -> 41500
+        // ============================================================
+        show('#s5', 36000);
+
+        // "Trois pour trois" voix @ 36.74
+        show('#s5-three', 36640, 400);
+        // 3 coches staggered
+        const popChk = (sel, ms) => {
+          tl.tween(ms, 380, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+          tl.tween(ms, 420, sel, Apply.scale, 0, 1.2, 'number', 'bounceOut');
+          tl.tween(ms + 420, 180, sel, Apply.scale, 1.2, 1.0, 'number', 'easeOut');
+        };
+        popChk('#chk1', 36740);
+        popChk('#chk2', 36940);
+        popChk('#chk3', 37140);
+
+        // Titre "Envie de tous les pieges" voix @ 37.42
+        slideUp('#s5-title', 37320, 500, 30);
+
+        // CTA button pop voix "telecharge l'app" @ 39.04
+        tl.tween(38940, 480, '#s5-cta-wrap', Apply.opacity, 0, 1, 'number', 'easeOut');
+        popIn('#s5-cta', 38940, 500, 0.7);
+
+        // Signature
+        slideUp('#s5-sig', 39140, 460, 24);
+
+        // Confetti bonus scene 5
+        D.confettiRain(tl, '#s5-confetti', 38900, 25, 2500);
+
+        // CTA breathing pulse
+        tl.add({
+          from: 39500, to: DURATION, target: '#s5-cta',
+          apply: (el, _v, _e, _t, nowMs) => {
+            const p = (nowMs - 39500) / 800;
+            const s = 1 + 0.03 * (0.5 + 0.5 * Math.sin(p * Math.PI * 2));
+            el.style.transform = `scale(${s})`;
+          },
+          fromVal: 0, toVal: 1, type: 'number', hold: 'end',
+        });
+        // Arrow oscillation
+        tl.add({
+          from: 39200, to: DURATION, target: '#s5-cta .arrow',
+          apply: (el, _v, _e, _t, nowMs) => {
+            const p = (nowMs - 39200) / 700;
+            const x = Math.sin(p * Math.PI * 2) * 6;
+            el.style.transform = `translateX(${x}px)`;
+          },
+          fromVal: 0, toVal: 1, type: 'number', hold: 'end',
+        });
+
+        return tl;
+      });
+
+      if (!document.documentElement.classList.contains('capture')) {
+        window.__engine.play();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+# Config voix off ep 06 : Parcours create-account (iOS -> premier exercice)
+# 5 lignes brief, ~18s de voix parlee sur video 55s (silences respire entre)
+
+model: gemini-3.1-flash-tts-preview
+
+voice: Kore
+style: Vocal Smile                      # ton demo enjoue, guide de parcours
+pace: Natural
+accent: Neutral
+temperature: 0.7
+
+output_filename: fr-06-create-account.wav
+
+silence_between_blocks_ms: 800          # respire entre chaque phrase (5 blocs)
+
+scene: |
+  Voix off pour un TikTok demo Deutsch Exam, episode 06 : parcours utilisateur complet
+  de l'ecran d'accueil iOS jusqu'au premier exercice, en 55 secondes.
+  Studio traite, micro cardioide a 15 cm.
+  Debit soutenu et enjoue, environ 175 mots par minute. Chaque phrase courte est
+  synchro avec une scene visuelle. Ton demo enthousiaste, comme une guide qui montre l'app.
+
+sample_context: |
+  La locutrice ouvre une video demo pour montrer comment creer un compte et lancer
+  son premier exercice dans Deutsch Exam. Elle enchaine les etapes rapidement,
+  chaque phrase correspond a un moment cle du parcours. Ton curieux, guide, positif.
+  Aucune emphase publicitaire. Aucune inflexion de bande-annonce.
+
+audio_profile: |
+  Voix off feminine francaise, francais metropolitain standard.
+  Ton demo enthousiaste et guide, articulation propre et incisive, phrases courtes
+  et rythmees. Style "guide de parcours" comme les demos Apple ou Duolingo.
+
+  Les mots allemands (Deutsch Exam, Goethe, TELC, OSD, Willkommen, Meister)
+  sont prononces avec une prononciation allemande native, jamais francisee.
+  Deutsch Exam se prononce "Doytch Egzam" a l'allemande, pas "Deutch Ekzam" francais.
+  Willkommen se prononce "Vilkomen".
+  Meister se prononce "Maister".
+
+blocks:
+  - id: 1
+    label: "Hook - prepare ton examen"
+    text: |
+      Prépare ton examen d'allemand avec Deutsch Exam.
+
+  - id: 2
+    label: "Pitch produit"
+    text: |
+      Goethe, TELC, ÖSD — les vrais formats, la vraie difficulté.
+
+  - id: 3
+    label: "Cree ton compte 10s"
+    text: |
+      Crée ton compte en dix secondes, avec Google ou Apple.
+
+  - id: 4
+    label: "Premiere epreuve"
+    text: |
+      Et attaque ta première épreuve dès maintenant.
+
+  - id: 5
+    label: "Signature"
+    text: |
+      Deutsch Exam. Ton examen commence ici.

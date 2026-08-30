@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   SocialStudio — Design tokens (portes depuis design-system/)
+   ============================================================ */
+:root {
+  --c-bg-base:        #0A0A0B;
+  --c-bg-elevated:    #141416;
+  --c-bg-input:       #1A1A1D;
+  --c-bg-hover:       #1E1E22;
+  --c-bg-active:      #24242A;
+  --c-border-subtle:  #26262B;
+  --c-border-strong:  #3A3A42;
+  --c-text-primary:   #F5F5F7;
+  --c-text-secondary: #A0A0A8;
+  --c-text-muted:     #6B6B75;
+  --c-text-inverse:   #0A0A0B;
+
+  --c-accent-cyan:        #00D9FF;
+  --c-accent-cyan-hover:  #00BADD;
+  --c-accent-cyan-dim:    rgba(0, 217, 255, 0.15);
+  --c-accent-orange:      #FF6B35;
+  --c-accent-orange-hover:#E85A2A;
+  --c-accent-orange-dim:  rgba(255, 107, 53, 0.15);
+
+  --c-success:  #34D399;
+  --c-success-dim: rgba(52, 211, 153, 0.15);
+  --c-warning:  #FBBF24;
+  --c-warning-dim: rgba(251, 191, 36, 0.15);
+  --c-danger:   #F87171;
+  --c-danger-dim: rgba(248, 113, 113, 0.15);
+  --c-info:     #60A5FA;
+  --c-info-dim: rgba(96, 165, 250, 0.15);
+
+  --font-family: 'Inter var', 'Inter', system-ui, sans-serif;
+  --font-mono:   'JetBrains Mono', ui-monospace, monospace;
+
+  --dur-fast: 120ms;
+  --dur-normal: 200ms;
+  --dur-slow: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-theme="light"] {
+  --c-bg-base:        #FAFAFA;
+  --c-bg-elevated:    #FFFFFF;
+  --c-bg-input:       #F5F5F5;
+  --c-bg-hover:       #F0F0F0;
+  --c-bg-active:      #E8E8E8;
+  --c-border-subtle:  #E5E5E5;
+  --c-border-strong:  #D0D0D0;
+  --c-text-primary:   #0A0A0B;
+  --c-text-secondary: #4A4A50;
+  --c-text-muted:     #8A8A90;
+  --c-text-inverse:   #FFFFFF;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  padding: 0;
+  margin: 0;
+  background: var(--c-bg-base);
+  color: var(--c-text-primary);
+  font-family: var(--font-family);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--c-border-strong); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--c-text-muted); }
+
+iconify-icon { display: inline-block; vertical-align: -0.15em; }
+
+/* Utility class for playful glow pulses on live status */
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+  50% { box-shadow: 0 0 0 6px transparent; opacity: 0.6; }
+}
+.animate-pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+.animate-shimmer {
+  background: linear-gradient(90deg, var(--c-bg-input) 0%, var(--c-bg-hover) 50%, var(--c-bg-input) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}

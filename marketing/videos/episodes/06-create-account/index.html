@@ -1,0 +1,2649 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <title>DE — 06 · Create account → premier exercice</title>
+  <link rel="stylesheet" href="../../engine/tokens.css" />
+  <script src="../../engine/timeline.js"></script>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <style>
+    /* ============================================================
+       Ep 06 · Parcours create-account (iOS home -> premier exercice)
+       Fidele aux screenshots reels dans references/ + design system app
+       Duree cible : 55s @ 30fps
+       ============================================================ */
+
+    iconify-icon { display: inline-block; vertical-align: middle; }
+    body { background: var(--c-dark); }
+    #stage { background: var(--c-dark); }
+
+    .amb-blob { position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none; }
+    .amb-blob.a { width: 700px; height: 700px; top: -200px; right: -240px; background: var(--c-primary); opacity: 0.08; }
+    .amb-blob.b { width: 600px; height: 600px; bottom: -200px; left: -220px; background: var(--c-info); opacity: 0.06; }
+
+    /* -------- Caption au-dessus du phone -------- */
+    .caption-top {
+      position: absolute;
+      top: 200px; left: 72px; right: 216px;
+      color: var(--c-white);
+      font-family: 'Montserrat'; font-weight: 900; font-size: 52px;
+      line-height: 1.10; text-align: center;
+      letter-spacing: -0.015em; min-height: 160px;
+    }
+    .caption-top .yellow {
+      background: var(--c-primary); padding: 4px 18px;
+      border-radius: 14px; color: var(--c-dark);
+    }
+    .caption-slot { position: absolute; inset: 0; opacity: 0; }
+
+    /* -------- Phone frame (iPhone-like) -------- */
+    .phone {
+      position: absolute;
+      top: 460px; left: 50%;
+      transform: translateX(-50%);
+      width: 560px; height: 1120px;
+      background: #0A0A0A;
+      border-radius: 68px;
+      padding: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(255,255,255,0.08);
+    }
+    .phone .notch {
+      position: absolute;
+      top: 30px; left: 50%;
+      transform: translateX(-50%);
+      width: 180px; height: 28px;
+      background: #0A0A0A;
+      border-radius: 24px; z-index: 20;
+    }
+    .phone .screen {
+      position: relative;
+      width: 100%; height: 100%;
+      background: var(--c-white);
+      border-radius: 54px;
+      overflow: hidden;
+    }
+    .screen-content { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+
+    /* -------- Tap finger indicator (hand cursor + ripple gold) -------- */
+    .tap-finger {
+      position: absolute;
+      width: 76px; height: 76px;
+      pointer-events: none;
+      z-index: 50; opacity: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tap-finger::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255, 204, 0, 0.35);
+      border: 4px solid var(--c-primary);
+      border-radius: 50%;
+      box-shadow: 0 4px 20px rgba(255, 204, 0, 0.6),
+                  inset 0 0 20px rgba(255, 255, 255, 0.5);
+    }
+    .tap-finger .hand-ic {
+      position: relative;
+      color: var(--c-dark);
+      z-index: 2;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
+    }
+    /* Ripple qui pulse quand le finger touche */
+    .tap-finger .ripple-out {
+      position: absolute; inset: -8px;
+      border: 3px solid var(--c-primary);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* Camera wrapper (pour zoom cinema sur le phone) */
+    .camera {
+      position: absolute;
+      top: 460px; left: 50%;
+      transform: translateX(-50%);
+      width: 560px; height: 1120px;
+      transform-origin: 50% 50%;
+      will-change: transform;
+    }
+    .camera > .phone {
+      position: absolute; top: 0; left: 0;
+      transform: none;
+    }
+
+    /* Bubbly button base */
+    .dm-btn-primary {
+      display: flex; align-items: center; justify-content: center;
+      padding: 22px 24px;
+      background: var(--c-primary);
+      color: var(--c-dark);
+      border-radius: 18px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 22px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      box-shadow: 0 6px 0 var(--c-primary-shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dm-btn-primary.tapped {
+      transform: translateY(6px);
+      box-shadow: 0 0 0 var(--c-primary-shadow);
+    }
+
+    /* Screenshot-embed helper (pour scenes illustration 3, 6, 7 + 11-14) */
+    .full-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    /* -------- Motion pro : spotlight ring (highlight zone) -------- */
+    .spot {
+      position: absolute;
+      border: 4px solid var(--c-primary);
+      border-radius: 20px;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 30;
+      box-shadow: 0 0 0 2px rgba(255,204,0,0.35), 0 8px 30px rgba(255,204,0,0.5),
+                  inset 0 0 0 1px rgba(255,255,255,0.4);
+    }
+    .spot.pulse::after {
+      content: '';
+      position: absolute; inset: -6px;
+      border: 3px solid var(--c-primary);
+      border-radius: inherit;
+      opacity: 0.6;
+    }
+    /* Focus vignette (assombrit tout sauf le spotlight) */
+    .focus-mask {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      opacity: 0; z-index: 25;
+      background: radial-gradient(ellipse at var(--fx, 50%) var(--fy, 50%),
+        transparent 0%, transparent 22%, rgba(0,0,0,0.55) 60%);
+    }
+
+    /* Screen inner zoom wrapper (pour zoom effect sans casser le phone frame) */
+    .zoomable {
+      position: absolute; inset: 0;
+      transform-origin: 50% 50%;
+    }
+
+    /* Annotation label (fly-in text over screenshot) */
+    .anno {
+      position: absolute;
+      background: var(--c-dark);
+      color: var(--c-primary);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 13px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 35;
+      white-space: nowrap;
+    }
+    .anno::before {
+      content: '';
+      position: absolute;
+      width: 12px; height: 12px;
+      background: var(--c-dark);
+      transform: rotate(45deg);
+    }
+    .anno.arrow-down::before { bottom: -5px; left: 20px; }
+    .anno.arrow-up::before { top: -5px; left: 20px; }
+    .anno.arrow-left::before { left: -5px; top: 50%; margin-top: -6px; }
+
+    /* ============================================================
+       SCENE 1 : iOS HOME (grille icones, tap sur Deutsch Exam)
+       ============================================================ */
+    #scr-ios {
+      background: linear-gradient(160deg, #2C3E50 0%, #34495E 50%, #1C2833 100%);
+      display: flex; flex-direction: column;
+      padding: 22px 12px 40px;
+    }
+    #scr-ios .ios-topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 20px 20px;
+      color: white;
+      font-family: -apple-system, 'Inter'; font-weight: 600; font-size: 15px;
+    }
+    #scr-ios .ios-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px 14px;
+      padding: 0 8px;
+      flex: 1;
+    }
+    #scr-ios .ios-app {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: white;
+      font-family: -apple-system, 'Inter'; font-weight: 500; font-size: 10px;
+      text-align: center;
+    }
+    #scr-ios .ios-app .ic {
+      width: 62px; height: 62px;
+      border-radius: 14px;
+      background: #444;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 900; color: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      position: relative;
+    }
+    #scr-ios .ios-app .ic.gmail { background: white; color: #EA4335; }
+    #scr-ios .ios-app .ic.meet { background: white; color: #00897B; }
+    #scr-ios .ios-app .ic.contacts { background: #F5F5F5; color: #4285F4; }
+    #scr-ios .ios-app .ic.photos { background: linear-gradient(135deg,#FFEB3B,#F44336,#2196F3,#4CAF50); }
+    #scr-ios .ios-app .ic.linkedin { background: #0A66C2; color: white; }
+    #scr-ios .ios-app .ic.games { background: linear-gradient(135deg,#7B1FA2,#E91E63); }
+    #scr-ios .ios-app .ic.preview { background: #1a1a1a; }
+    #scr-ios .ios-app .ic.testflight { background: linear-gradient(135deg,#1976D2,#42A5F5); }
+    #scr-ios .ios-app .ic.yango { background: #E30613; color: white; font-size: 10px; }
+    #scr-ios .ios-app .ic.starlink { background: #000; color: white; }
+    #scr-ios .ios-app .ic.tohome { background: linear-gradient(135deg,#00695C,#4DB6AC); color: white; }
+    #scr-ios .ios-app .ic.maps { background: white; color: #4285F4; }
+    #scr-ios .ios-app .ic.keep { background: #FBBC04; color: white; }
+    #scr-ios .ios-app .ic.spotify { background: #000; color: #1DB954; }
+    #scr-ios .ios-app .ic.gemini { background: linear-gradient(135deg,#4285F4,#EA4335,#FBBC04); }
+    #scr-ios .ios-app .ic.sales { background: white; color: #333; }
+    #scr-ios .ios-app .ic.gcloud { background: white; }
+    #scr-ios .ios-app .ic.leveldevil { background: #FFC107; color: #000; }
+    #scr-ios .ios-app .ic.momo { background: #FFD700; color: #003876; font-weight: 900; font-size: 12px; }
+    #scr-ios .ios-app .ic.analytics { background: white; color: #F9AB00; }
+    #scr-ios .ios-app .ic.chatgpt { background: white; color: #74AA9C; }
+    #scr-ios .ios-app .ic.jigsolitaire { background: linear-gradient(135deg,#F44336,#FFC107,#2196F3); }
+    /* NOTRE ICONE cible : gros, brillant */
+    #scr-ios .ios-app.target .ic {
+      background: var(--c-primary);
+      transform: scale(1.15);
+      box-shadow: 0 0 0 3px rgba(255,204,0,0.4), 0 6px 20px rgba(255,204,0,0.6);
+      overflow: hidden;
+    }
+    #scr-ios .ios-app.target .ic img { width: 44px; }
+    #scr-ios .ios-app.target .name {
+      color: var(--c-primary); font-weight: 700;
+    }
+    /* Badge notification */
+    #scr-ios .ios-app .badge {
+      position: absolute; top: -4px; right: -4px;
+      background: #FF3B30; color: white;
+      font-family: -apple-system, 'Inter'; font-weight: 700; font-size: 11px;
+      padding: 2px 6px; border-radius: 999px; min-width: 20px;
+      text-align: center;
+    }
+    /* Search pill + dock */
+    #scr-ios .ios-search {
+      align-self: center;
+      background: rgba(0,0,0,0.35); backdrop-filter: blur(20px);
+      color: white; opacity: 0.85;
+      padding: 6px 24px; border-radius: 999px;
+      font-family: -apple-system, 'Inter'; font-size: 14px;
+      display: inline-flex; align-items: center; gap: 6px;
+      margin: 10px 0;
+    }
+    #scr-ios .ios-dock {
+      display: flex; justify-content: space-around; align-items: center;
+      background: rgba(0,0,0,0.35); backdrop-filter: blur(20px);
+      padding: 12px 16px; border-radius: 32px;
+      margin: 0 4px;
+    }
+    #scr-ios .ios-dock .ic {
+      width: 60px; height: 60px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 26px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    #scr-ios .ios-dock .ic.phone { background: #4CD964; }
+    #scr-ios .ios-dock .ic.safari { background: white; color: #0072FF; }
+    #scr-ios .ios-dock .ic.msg { background: #4CD964; }
+    #scr-ios .ios-dock .ic.music { background: linear-gradient(135deg,#FA233B,#FB5C74); }
+    /* Ripple gold on target */
+    #scr-ios .ripple {
+      position: absolute;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: rgba(255,204,0,0.6);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      z-index: 30;
+    }
+    /* Radial explosion overlay */
+    #scr-ios .explosion {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 42%, var(--c-primary) 0%, var(--c-primary) 30%, transparent 60%);
+      opacity: 0; pointer-events: none;
+      z-index: 40;
+    }
+
+    /* ============================================================
+       SCENE 2 : LANGUAGE SELECTION (ref 02)
+       ============================================================ */
+    #scr-lang {
+      background: #F8F9FA;
+      display: flex; flex-direction: column; align-items: stretch;
+      padding: 120px 24px 40px;
+    }
+    #scr-lang .lang-title {
+      font-family: 'Montserrat'; font-weight: 700; font-size: 26px;
+      color: var(--c-dark); text-align: center; line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    #scr-lang .lang-sub {
+      font-family: 'Montserrat'; font-weight: 700; font-size: 22px;
+      color: #6B7280; text-align: center; line-height: 1.3;
+      margin-bottom: 60px;
+    }
+    #scr-lang .lang-cards {
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    #scr-lang .lang-card {
+      display: flex; align-items: center; gap: 20px;
+      background: #FDFDFB; border-radius: 24px;
+      padding: 24px 24px;
+      box-shadow: 0 4px 0 #D1D5DB;
+      border: 2px solid transparent;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    #scr-lang .lang-card.selected {
+      background: var(--c-primary);
+      box-shadow: 0 4px 0 var(--c-primary-shadow);
+    }
+    #scr-lang .lang-card .flag { font-size: 40px; }
+    #scr-lang .lang-card .info { flex: 1; }
+    #scr-lang .lang-card .name {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 22px;
+      color: var(--c-dark); margin-bottom: 2px;
+    }
+    #scr-lang .lang-card .hint {
+      font-family: 'Inter'; font-weight: 500; font-size: 14px;
+      color: #6B7280;
+    }
+    #scr-lang .lang-card .check {
+      color: var(--c-primary); font-size: 26px;
+      opacity: 0; transform: scale(0.6);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #scr-lang .lang-card.selected .check { opacity: 1; transform: scale(1); }
+    #scr-lang .lang-footer {
+      font-family: 'Inter'; font-weight: 700; font-size: 12px;
+      color: #6B7280; text-align: center; line-height: 1.4;
+      padding: 0 20px;
+    }
+
+    /* ============================================================
+       SCENES 3-7 : ONBOARDING (vectoriel abstrait, icones + CSS shapes)
+       ============================================================ */
+    .onb {
+      background: #F8F9FA;
+      display: flex; flex-direction: column;
+    }
+    .onb-hero {
+      height: 58%;
+      background: linear-gradient(155deg, #FFE066 0%, var(--c-primary) 45%, #E6B800 100%);
+      border-radius: 0 0 32px 32px;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .onb-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.35) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 80%, rgba(35,31,15,0.10) 0%, transparent 60%);
+    }
+    .onb-skip {
+      position: absolute; top: 24px; right: 20px;
+      background: rgba(35,31,15,0.6); color: white;
+      padding: 6px 16px; border-radius: 999px;
+      font-family: 'Inter'; font-weight: 800; font-size: 12px;
+      letter-spacing: 0.10em; text-transform: uppercase;
+      z-index: 5;
+    }
+    .onb-body {
+      flex: 1; padding: 30px 24px 20px;
+      display: flex; flex-direction: column;
+      align-items: center;
+    }
+    .onb-title {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 22px;
+      color: var(--c-dark); text-align: center; line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .onb-sub {
+      font-family: 'Inter'; font-weight: 500; font-size: 13px;
+      color: #6B7280; text-align: center; line-height: 1.5;
+      max-width: 90%;
+    }
+    .onb-nav {
+      margin-top: auto; width: 100%;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 14px; padding-bottom: 12px;
+    }
+    .onb-dots {
+      display: flex; gap: 6px; margin-bottom: 4px;
+    }
+    .onb-dot { width: 8px; height: 8px; border-radius: 999px; background: #D1D5DB; transition: width 0.3s ease, background 0.3s ease; }
+    .onb-dot.active { width: 26px; background: var(--c-primary); }
+    .onb-next {
+      width: 100%; padding: 15px; background: var(--c-primary); color: var(--c-dark);
+      text-align: center; border-radius: 16px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 15px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      box-shadow: 0 5px 0 var(--c-primary-shadow);
+    }
+
+    /* --- Scene 3 : orbit badges autour d'un cercle central --- */
+    #scr-onb3 .o3-center {
+      width: 180px; height: 180px; border-radius: 50%;
+      background: white; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 30px rgba(35,31,15,0.15), inset 0 0 0 6px rgba(255,255,255,0.5);
+      position: relative; z-index: 2;
+    }
+    #scr-onb3 .o3-center iconify-icon { color: var(--c-dark); }
+    #scr-onb3 .o3-orbit {
+      position: absolute; width: 340px; height: 340px; border-radius: 50%;
+      pointer-events: none;
+    }
+    #scr-onb3 .o3-badge {
+      position: absolute;
+      background: white;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 13px;
+      color: var(--c-dark);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+      display: inline-flex; align-items: center; gap: 6px;
+      transform: translate(-50%, -50%);
+    }
+    #scr-onb3 .o3-badge.goethe { top: 12%; left: 30%; color: #7C3AED; }
+    #scr-onb3 .o3-badge.telc { top: 30%; left: 82%; color: #1CB0F6; }
+    #scr-onb3 .o3-badge.osd { top: 78%; left: 78%; color: #F97316; }
+    #scr-onb3 .o3-badge.testdaf { top: 82%; left: 20%; color: #58CC02; }
+
+    /* --- Scene 4 : 3 phone mockups en cascade --- */
+    #scr-onb4 .o4-phones {
+      position: relative; width: 260px; height: 340px;
+      transform: rotate(-4deg);
+    }
+    #scr-onb4 .o4-p {
+      position: absolute;
+      width: 120px; height: 200px;
+      background: white; border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+      display: flex; flex-direction: column;
+      padding: 12px;
+      border: 3px solid #F3F4F6;
+    }
+    #scr-onb4 .o4-p .o4-line { height: 8px; background: #E5E7EB; border-radius: 4px; margin-bottom: 6px; }
+    #scr-onb4 .o4-p.p1 { top: 0; left: 0; transform: rotate(-8deg); background: #F0FDF4; }
+    #scr-onb4 .o4-p.p2 { top: 20px; left: 90px; transform: rotate(0deg); z-index: 2; }
+    #scr-onb4 .o4-p.p3 { top: 60px; left: 165px; transform: rotate(8deg); background: #FEF3C7; }
+    #scr-onb4 .o4-p .o4-play {
+      width: 42px; height: 42px; border-radius: 50%; background: var(--c-primary);
+      display: flex; align-items: center; justify-content: center;
+      margin: 6px auto;
+      box-shadow: 0 4px 0 var(--c-primary-shadow);
+    }
+    #scr-onb4 .o4-mic-btn {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      width: 38px; height: 38px; border-radius: 50%;
+      background: #F97316;
+      display: flex; align-items: center; justify-content: center;
+      color: white;
+      box-shadow: 0 4px 0 #C2410C;
+    }
+    #scr-onb4 .o4-badge-count {
+      position: absolute; top: 40%; left: -20px;
+      background: white; color: var(--c-primary-shadow);
+      padding: 4px 10px; border-radius: 999px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    #scr-onb4 .o4-bot {
+      position: absolute; bottom: -20px; right: -20px;
+      width: 60px; height: 60px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--c-primary), #F97316);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 30px;
+      border: 3px solid white;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+
+    /* --- Scene 5 : score 75% + red X -> arrow -> green check --- */
+    #scr-onb5 .o5-score {
+      width: 130px; height: 130px; border-radius: 50%;
+      background: white; border: 8px solid #FF4B4B;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 12px 30px rgba(255,75,75,0.25);
+      position: relative;
+    }
+    #scr-onb5 .o5-score .o5-pct {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 32px;
+      color: #FF4B4B; line-height: 1;
+    }
+    #scr-onb5 .o5-arrow-chain {
+      display: flex; align-items: center; gap: 12px;
+    }
+    #scr-onb5 .o5-step {
+      width: 60px; height: 60px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white; box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+    #scr-onb5 .o5-step.err { background: #FF4B4B; }
+    #scr-onb5 .o5-step.bulb { background: var(--c-primary); color: var(--c-dark); }
+    #scr-onb5 .o5-step.ok { background: #58CC02; }
+    #scr-onb5 .o5-arrow-chain iconify-icon.a { color: white; font-size: 18px; }
+
+    /* --- Scene 6 : chat mockup avec bulles --- */
+    #scr-onb6 .o6-chat {
+      display: flex; flex-direction: column; gap: 10px;
+      width: 90%; max-width: 340px;
+    }
+    #scr-onb6 .o6-bubble {
+      padding: 10px 14px; border-radius: 16px;
+      font-family: 'Inter'; font-weight: 500; font-size: 13px;
+      max-width: 80%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    #scr-onb6 .o6-bubble.user {
+      align-self: flex-end;
+      background: var(--c-dark); color: white;
+      border-bottom-right-radius: 4px;
+    }
+    #scr-onb6 .o6-bubble.bot {
+      align-self: flex-start;
+      background: white; color: var(--c-dark);
+      border-bottom-left-radius: 4px;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    #scr-onb6 .o6-bot-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--c-primary), #F97316);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: white; flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+
+    /* --- Scene 7 : podium 3D --- */
+    #scr-onb7 .o7-podium {
+      display: flex; align-items: flex-end; justify-content: center;
+      gap: 6px;
+      position: relative;
+    }
+    #scr-onb7 .o7-block {
+      display: flex; flex-direction: column; align-items: center;
+      position: relative;
+    }
+    #scr-onb7 .o7-avatar {
+      width: 54px; height: 54px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white; margin-bottom: 6px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+      border: 3px solid white;
+    }
+    #scr-onb7 .o7-avatar.a1 { background: linear-gradient(135deg, #FF7675, #D63031); }
+    #scr-onb7 .o7-avatar.a2 { background: linear-gradient(135deg, #74B9FF, #0984E3); }
+    #scr-onb7 .o7-avatar.a3 { background: linear-gradient(135deg, #55EFC4, #00B894); }
+    #scr-onb7 .o7-crown {
+      position: absolute; top: -22px; left: 50%;
+      transform: translateX(-50%);
+      color: var(--c-primary);
+    }
+    #scr-onb7 .o7-step {
+      width: 78px;
+      border-radius: 12px 12px 0 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 28px;
+      color: white;
+      position: relative;
+    }
+    #scr-onb7 .o7-step::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 40%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent);
+      border-radius: 12px 12px 0 0;
+    }
+    #scr-onb7 .o7-step.s1 { height: 120px; background: linear-gradient(180deg, #FFE066, #FFCC00 40%, #E6B800); }
+    #scr-onb7 .o7-step.s2 { height: 90px; background: linear-gradient(180deg, #E5E7EB, #9CA3AF 40%, #6B7280); }
+    #scr-onb7 .o7-step.s3 { height: 70px; background: linear-gradient(180deg, #FED7AA, #FB923C 40%, #C2410C); }
+    #scr-onb7 .o7-confetti-anchor {
+      position: absolute; inset: 0;
+      pointer-events: none;
+    }
+    #scr-onb7 .o7-star {
+      position: absolute;
+      color: var(--c-primary);
+      opacity: 0.9;
+    }
+
+    /* ============================================================
+       SCENE 8 : AUTH WELCOME (ref 08)
+       ============================================================ */
+    #scr-auth {
+      background: #F8F9FA;
+      display: flex; flex-direction: column;
+      padding: 90px 30px 40px;
+    }
+    #scr-auth .auth-logo-row {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin-top: 220px;
+    }
+    #scr-auth .auth-logo-row img { height: 78px; }
+    #scr-auth .auth-brand {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 30px;
+      color: var(--c-dark); line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    #scr-auth .auth-title {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 34px;
+      color: var(--c-dark); text-align: center;
+      margin-top: 60px; margin-bottom: 16px;
+      line-height: 1.1;
+    }
+    #scr-auth .auth-sub {
+      font-family: 'Inter'; font-weight: 500; font-size: 15px;
+      color: #6B7280; text-align: center; line-height: 1.5;
+      margin-bottom: 30px;
+    }
+    #scr-auth .auth-btn {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      padding: 20px 22px;
+      border-radius: 16px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 15px;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    #scr-auth .auth-btn.google {
+      background: white; color: var(--c-dark);
+      border: 1.5px solid #E5E5E5;
+      box-shadow: 0 3px 0 #D5D5D5;
+    }
+    #scr-auth .auth-btn.google.tapped {
+      transform: translateY(3px); box-shadow: 0 0 0 #D5D5D5;
+    }
+    #scr-auth .auth-btn.apple {
+      background: var(--c-dark); color: white;
+      box-shadow: 0 3px 0 #0f0d05;
+    }
+    #scr-auth .auth-btn .g-logo {
+      width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    #scr-auth .auth-legal {
+      margin-top: 20px;
+      font-family: 'Inter'; font-weight: 500; font-size: 12px;
+      color: #6B7280; text-align: center; line-height: 1.5;
+    }
+    #scr-auth .auth-legal a {
+      color: var(--c-primary-shadow); font-weight: 800; text-decoration: underline;
+    }
+
+    /* ============================================================
+       SCENE 9 : GOOGLE ACCOUNT PICKER (ref 09) - bottom sheet iOS style
+       ============================================================ */
+    #scr-google {
+      background: transparent;
+      display: flex; flex-direction: column;
+    }
+    #scr-google .g-backdrop {
+      position: absolute; inset: 0;
+      background: rgba(120, 120, 120, 0.85);
+    }
+    #scr-google .g-sheet {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: #1F1F1F;
+      color: white;
+      border-radius: 22px 22px 0 0;
+      padding: 16px 20px 26px;
+      transform: translateY(100%);
+    }
+    #scr-google .g-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    #scr-google .g-close, #scr-google .g-menu {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #333; display: inline-flex; align-items: center; justify-content: center;
+      color: white; font-size: 18px;
+    }
+    #scr-google .g-url {
+      font-family: -apple-system, 'Inter'; font-weight: 600; font-size: 13px;
+    }
+    #scr-google .g-brand {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 0 12px;
+      border-bottom: 1px solid #333;
+    }
+    #scr-google .g-brand .g-glyph {
+      width: 22px; height: 22px;
+      background: conic-gradient(from 90deg,#EA4335 0deg 90deg,#FBBC04 90deg 180deg,#34A853 180deg 270deg,#4285F4 270deg 360deg);
+      mask: radial-gradient(circle at 62% 50%, transparent 30%, black 32%);
+      -webkit-mask: radial-gradient(circle at 62% 50%, transparent 30%, black 32%);
+      border-radius: 50%;
+    }
+    #scr-google .g-brand .g-txt {
+      font-family: -apple-system, 'Inter'; font-weight: 500; font-size: 13px; color: #E5E7EB;
+    }
+    #scr-google .g-title {
+      font-family: 'Montserrat'; font-weight: 700; font-size: 26px; color: white;
+      margin: 16px 0 4px;
+    }
+    #scr-google .g-context {
+      font-family: -apple-system, 'Inter'; font-weight: 500; font-size: 14px; color: #B0B3B8;
+      margin-bottom: 12px;
+    }
+    #scr-google .g-context b { color: #8AB4F8; font-weight: 600; }
+    #scr-google .g-acct-list { display: flex; flex-direction: column; }
+    #scr-google .g-acct {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 4px;
+      border-bottom: 1px solid #2A2A2A;
+      transition: background 0.15s ease;
+    }
+    #scr-google .g-acct.hover { background: #2A3A5A; }
+    #scr-google .g-acct .g-ava {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 900; font-family: 'Inter';
+      font-size: 18px;
+    }
+    #scr-google .g-acct .g-ava.a1 { background: #009688; }
+    #scr-google .g-acct .g-ava.a2 { background: linear-gradient(135deg,#4CAF50,#00BCD4); font-size: 11px; letter-spacing: -0.5px; }
+    #scr-google .g-acct .g-ava.a3 { background: url('../../assets/user_photo_1.jpg') center/cover, #666; }
+    #scr-google .g-acct .g-ava.a4 { background: url('../../assets/user_photo_2.jpg') center/cover, #444; }
+    #scr-google .g-acct .g-info { flex: 1; }
+    #scr-google .g-acct .g-name {
+      font-family: -apple-system, 'Inter'; font-weight: 600; font-size: 14px;
+      color: white;
+    }
+    #scr-google .g-acct .g-email {
+      font-family: -apple-system, 'Inter'; font-weight: 400; font-size: 12px;
+      color: #B0B3B8;
+    }
+    #scr-google .g-acct .g-status {
+      font-family: -apple-system, 'Inter'; font-size: 11px; color: #B0B3B8;
+    }
+    #scr-google .g-acct .g-use-other {
+      color: white; font-family: -apple-system, 'Inter'; font-weight: 500; font-size: 14px;
+    }
+    #scr-google .g-acct .g-use-other-ic {
+      color: #B0B3B8; font-size: 20px;
+    }
+
+    /* ============================================================
+       SCENE 10 : WELCOME DIALOG (Willkommen popup sur fond Examen)
+       ============================================================ */
+    #scr-willk {
+      background: #F8F9FA;
+      display: flex; flex-direction: column;
+    }
+    #scr-willk .w-app-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, #FDFDFB 0%, #F5F5F0 100%);
+      filter: blur(6px);
+    }
+    #scr-willk .w-app-bg::before {
+      content: ''; position: absolute; top: 60px; left: 0; right: 0; height: 60px;
+      background: white; border-bottom: 1px solid #E5E5E5;
+    }
+    #scr-willk .w-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.45);
+    }
+    #scr-willk .w-dialog-anchor {
+      position: absolute;
+      inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 5; pointer-events: none;
+    }
+    #scr-willk .w-dialog {
+      width: 84%;
+      background: white; border-radius: 32px;
+      padding: 30px 28px 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+      opacity: 0;
+    }
+    #scr-willk .w-emoji { font-size: 60px; margin-bottom: 12px; }
+    #scr-willk .w-title {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 28px;
+      color: var(--c-dark); margin-bottom: 10px;
+    }
+    #scr-willk .w-sub {
+      font-family: 'Inter'; font-weight: 500; font-size: 14px;
+      color: #6B7280; line-height: 1.5; margin-bottom: 22px;
+    }
+    #scr-willk .w-cta {
+      background: var(--c-primary); color: var(--c-dark);
+      padding: 18px 20px; border-radius: 14px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 16px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 4px 0 var(--c-primary-shadow);
+      transition: transform 0.15s ease;
+    }
+    #scr-willk .w-cta.tapped { transform: translateY(4px); box-shadow: 0 0 0 var(--c-primary-shadow); }
+    /* Confetti */
+    #scr-willk .w-confetti {
+      position: absolute; inset: 0;
+      pointer-events: none; z-index: 6; overflow: hidden;
+    }
+
+    /* ============================================================
+       SCENE 11 : HOME DASHBOARD (ref 11)
+       ============================================================ */
+    #scr-home {
+      background: #FDFDFB;
+      display: flex; flex-direction: column;
+    }
+    #scr-home .h-topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 12px 16px 8px;
+      background: white;
+      border-bottom: 0.5px solid #EEE;
+    }
+    #scr-home .h-brand {
+      display: flex; align-items: center; gap: 6px;
+    }
+    #scr-home .h-brand img { height: 28px; }
+    #scr-home .h-brand .h-brand-txt {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 10px;
+      color: var(--c-dark); line-height: 1.05; letter-spacing: 0;
+    }
+    #scr-home .h-title {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 18px;
+      color: var(--c-dark); text-align: center;
+    }
+    #scr-home .h-streak {
+      justify-self: end;
+      display: flex; flex-direction: column; align-items: center;
+      color: #EA580C;
+      font-family: 'Inter'; font-weight: 900; font-size: 9px;
+      letter-spacing: 0.06em;
+    }
+    #scr-home .h-streak .h-fire { line-height: 1; }
+    #scr-home .h-content {
+      flex: 1; padding: 4px 16px; overflow: hidden;
+    }
+    #scr-home .h-greeting {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 21px;
+      color: var(--c-dark); margin-bottom: 12px;
+    }
+    #scr-home .h-credit-card {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255, 204, 0, 0.18); border: 1.5px solid rgba(255, 204, 0, 0.4);
+      padding: 12px 14px; border-radius: 14px;
+      margin-bottom: 10px;
+    }
+    #scr-home .h-credit-card .h-cred-left {
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 15px;
+      color: var(--c-dark);
+    }
+    #scr-home .h-credit-card .h-cred-btn {
+      background: white; color: var(--c-dark);
+      padding: 6px 12px; border-radius: 999px;
+      border: 1.5px solid var(--c-primary);
+      font-family: 'Inter'; font-weight: 800; font-size: 12px;
+    }
+    #scr-home .h-rank-card {
+      display: flex; align-items: center; gap: 12px;
+      background: white; border: 1.5px solid #EEE;
+      padding: 10px 14px; border-radius: 14px; margin-bottom: 6px;
+    }
+    #scr-home .h-rank-card .h-rank-medal {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(255,204,0,0.18);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #scr-home .h-rank-card .h-rank-txt { flex: 1; }
+    #scr-home .h-rank-card .h-rank-name {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 14px; color: var(--c-dark);
+    }
+    #scr-home .h-rank-card .h-rank-sub {
+      font-family: 'Inter'; font-weight: 500; font-size: 10px; color: #6B7280;
+    }
+    #scr-home .h-rank-card .h-rank-pts {
+      text-align: right;
+      font-family: 'Inter'; font-weight: 700; font-size: 11px; color: #6B7280;
+    }
+    #scr-home .h-rank-card .h-rank-badge {
+      background: rgba(28,176,246,0.15); color: #1899D6;
+      padding: 2px 8px; border-radius: 6px;
+      font-family: 'Inter'; font-weight: 800; font-size: 10px;
+      display: inline-block; margin-top: 2px;
+    }
+    #scr-home .h-nudge-card {
+      background: white; border: 1.5px solid #EEE;
+      padding: 10px 14px; border-radius: 14px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Inter'; font-weight: 500; font-size: 11px; color: var(--c-dark);
+    }
+    #scr-home .h-nudge-card .h-avas {
+      display: flex; margin-right: 4px;
+    }
+    #scr-home .h-nudge-card .h-ava {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid white;
+      background: linear-gradient(135deg, #FDCB6E, #E67E22);
+      margin-left: -6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: white; font-family: 'Inter'; font-weight: 900; font-size: 10px;
+    }
+    #scr-home .h-nudge-card .h-ava:nth-child(1) { margin-left: 0; }
+    #scr-home .h-nudge-card .h-ava.b { background: linear-gradient(135deg, #74B9FF, #0984E3); }
+    #scr-home .h-nudge-card .h-ava.c { background: linear-gradient(135deg, #A29BFE, #6C5CE7); }
+    #scr-home .h-nudge-card .h-ava.d { background: linear-gradient(135deg, #55EFC4, #00B894); }
+    #scr-home .h-nudge-card .h-ava.e { background: linear-gradient(135deg, #FF7675, #D63031); }
+    #scr-home .h-goals {
+      background: white; border: 1.5px solid var(--c-primary);
+      border-radius: 16px; padding: 14px;
+      margin-bottom: 12px;
+    }
+    #scr-home .h-goals-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    #scr-home .h-goals-title {
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 16px;
+      color: var(--c-dark);
+    }
+    #scr-home .h-goals-title .h-flag {
+      color: var(--c-primary);
+    }
+    #scr-home .h-goals-head .h-goals-meta {
+      display: flex; gap: 6px; align-items: center;
+    }
+    #scr-home .h-goals-head .h-new {
+      background: #FF4B4B; color: white;
+      padding: 3px 8px; border-radius: 999px;
+      font-family: 'Inter'; font-weight: 900; font-size: 10px;
+    }
+    #scr-home .h-goals-head .h-count {
+      background: rgba(255,204,0,0.25); color: var(--c-primary-shadow);
+      padding: 3px 8px; border-radius: 999px;
+      font-family: 'Inter'; font-weight: 900; font-size: 10px;
+    }
+    #scr-home .h-goal-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #F3F4F6;
+      font-family: 'Inter'; font-weight: 700; font-size: 12px;
+      color: var(--c-dark);
+    }
+    #scr-home .h-goal-row:last-child { border-bottom: none; }
+    #scr-home .h-goal-row .h-goal-ic {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(28,176,246,0.12);
+      display: flex; align-items: center; justify-content: center;
+      color: #1899D6; font-size: 12px;
+    }
+    #scr-home .h-goal-row .h-goal-ic.g { background: rgba(88,204,2,0.12); color: #46A302; }
+    #scr-home .h-goal-row .h-goal-ic.p { background: rgba(139,92,246,0.12); color: #7C3AED; }
+    #scr-home .h-goal-row .h-goal-txt { flex: 1; }
+    #scr-home .h-goal-row .h-goal-cnt {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 12px;
+      color: var(--c-primary-shadow);
+    }
+    #scr-home .h-mods {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-bottom: 4px;
+    }
+    #scr-home .h-mod {
+      padding: 16px 12px; border-radius: 16px;
+      color: white; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    #scr-home .h-mod.sprechen { background: #F97316; box-shadow: 0 4px 0 #D96218; }
+    #scr-home .h-mod.schreiben { background: #16A34A; box-shadow: 0 4px 0 #128038; }
+    #scr-home .h-mod .h-mod-lbl {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+    #scr-home .h-help {
+      position: absolute; bottom: 72px; right: 10px;
+      background: #1CB0F6; color: white;
+      padding: 8px 14px; border-radius: 999px;
+      font-family: 'Inter'; font-weight: 800; font-size: 11px;
+      display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 12px rgba(28,176,246,0.4);
+    }
+    #scr-home .h-bnav {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: white; border-top: 1px solid #E5E5E5;
+      display: flex; justify-content: space-around;
+      padding: 8px 8px 20px;
+    }
+    #scr-home .h-bnav .h-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 12px; border-radius: 10px;
+      color: #9CA3AF;
+      font-family: 'Inter'; font-weight: 700; font-size: 9px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    #scr-home .h-bnav .h-tab.active {
+      background: rgba(255, 204, 0, 0.20);
+      color: var(--c-dark);
+    }
+    #scr-home .h-bnav .h-tab .h-tab-ic { font-size: 20px; }
+
+    /* ============================================================
+       SCENE 12 : EXAMEN LIST + LESEN CHIP (ref 12)
+       ============================================================ */
+    #scr-examen { background: #FDFDFB; display: flex; flex-direction: column; }
+    #scr-examen .h-topbar {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      padding: 12px 16px 8px; background: white; border-bottom: 0.5px solid #EEE;
+    }
+    #scr-examen .h-brand { display: flex; align-items: center; gap: 6px; }
+    #scr-examen .h-brand img { height: 28px; }
+    #scr-examen .h-brand .h-brand-txt {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 10px; color: var(--c-dark); line-height: 1.05;
+    }
+    #scr-examen .h-title {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 18px; color: var(--c-dark); text-align: center;
+    }
+    #scr-examen .h-actions { justify-self: end; display: flex; gap: 8px; align-items: center; }
+    #scr-examen .e-chip-row {
+      display: flex; gap: 8px; padding: 6px 16px 12px;
+      overflow-x: hidden;
+    }
+    #scr-examen .e-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 6px 12px; border-radius: 999px;
+      background: white; border: 1.5px solid #E5E5E5;
+      font-family: 'Inter'; font-weight: 700; font-size: 12px;
+      color: #6B7280;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    #scr-examen .e-chip.active-yellow {
+      background: rgba(255,204,0,0.18); color: var(--c-dark);
+      border-color: var(--c-primary);
+    }
+    #scr-examen .e-chip.active-lesen {
+      background: rgba(139,92,246,0.12); color: #7C3AED;
+      border-color: #7C3AED;
+    }
+    #scr-examen .e-list {
+      flex: 1; padding: 4px 16px; display: flex; flex-direction: column; gap: 12px;
+      overflow: hidden;
+    }
+    #scr-examen .e-card {
+      background: white; border: 1.5px solid #EEE; border-radius: 16px;
+      padding: 14px 14px 12px; position: relative;
+    }
+    #scr-examen .e-card::before {
+      content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+      background: #7C3AED; border-radius: 0 3px 3px 0;
+    }
+    #scr-examen .e-card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    #scr-examen .e-lock {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: #F3F4F6; display: inline-flex; align-items: center; justify-content: center;
+      color: #6B7280;
+    }
+    #scr-examen .e-premium {
+      background: #F97316; color: white;
+      padding: 3px 10px 3px 6px; border-radius: 999px;
+      font-family: 'Inter'; font-weight: 800; font-size: 11px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    #scr-examen .e-lock-r {
+      width: 28px; height: 28px; border-radius: 50%; background: #F97316; color: white;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #scr-examen .e-title {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 15px;
+      color: var(--c-dark); margin-bottom: 6px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    #scr-examen .e-meta {
+      display: flex; gap: 10px; font-family: 'Inter'; font-weight: 500; font-size: 11px;
+      color: #6B7280; margin-bottom: 8px;
+    }
+    #scr-examen .e-desc {
+      font-family: 'Inter'; font-weight: 400; font-size: 12px;
+      color: #6B7280; line-height: 1.4; margin-bottom: 10px;
+    }
+    #scr-examen .e-progress-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px;
+    }
+    #scr-examen .e-bar {
+      flex: 1; height: 4px; background: #E5E5E5; border-radius: 999px; overflow: hidden;
+    }
+    #scr-examen .e-bar .e-fill {
+      height: 100%; background: linear-gradient(90deg, #16A34A, #58CC02);
+      border-radius: 999px;
+    }
+    #scr-examen .e-teile-txt {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 11px; color: var(--c-primary-shadow);
+    }
+    #scr-examen .e-btn {
+      background: var(--c-primary); color: var(--c-dark);
+      padding: 12px; text-align: center; border-radius: 12px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 14px;
+      letter-spacing: 0.06em; box-shadow: 0 3px 0 var(--c-primary-shadow);
+      transition: transform 0.15s ease;
+    }
+    #scr-examen .e-btn.tapped { transform: translateY(3px); box-shadow: 0 0 0 var(--c-primary-shadow); }
+    #scr-examen .e-btn.ghost {
+      background: transparent; color: var(--c-dark);
+      border: 1.5px solid #E5E5E5; box-shadow: none;
+    }
+    /* bottom nav reuse from home */
+    #scr-examen .h-bnav {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: white; border-top: 1px solid #E5E5E5;
+      display: flex; justify-content: space-around;
+      padding: 8px 8px 20px;
+    }
+    #scr-examen .h-bnav .h-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 12px; border-radius: 10px;
+      color: #9CA3AF;
+      font-family: 'Inter'; font-weight: 700; font-size: 9px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    #scr-examen .h-bnav .h-tab.active {
+      background: rgba(255, 204, 0, 0.20); color: var(--c-dark);
+    }
+    #scr-examen .h-bnav .h-tab .h-tab-ic { font-size: 20px; }
+    #scr-examen .h-help {
+      position: absolute; bottom: 72px; right: 10px;
+      background: #1CB0F6; color: white;
+      padding: 8px 14px; border-radius: 999px;
+      font-family: 'Inter'; font-weight: 800; font-size: 11px;
+      display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 12px rgba(28,176,246,0.4);
+    }
+
+    /* ============================================================
+       SCENE 13 : EPREUVE DETAIL (ref 13)
+       ============================================================ */
+    #scr-epreuve { background: #FDFDFB; display: flex; flex-direction: column; padding: 60px 0 0; }
+    #scr-epreuve .ep-topbar {
+      display: flex; align-items: center; padding: 6px 16px 12px;
+    }
+    #scr-epreuve .ep-back {
+      width: 34px; height: 34px; border-radius: 50%; background: #F3F4F6;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #scr-epreuve .ep-title-h {
+      flex: 1; text-align: center;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 18px; color: var(--c-dark);
+    }
+    #scr-epreuve .ep-actions { display: flex; gap: 8px; }
+    #scr-epreuve .ep-actions .ep-a-ic {
+      width: 30px; height: 30px; border-radius: 50%; background: #F3F4F6;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #scr-epreuve .ep-card {
+      background: rgba(139,92,246,0.12); border: 1.5px solid rgba(139,92,246,0.3);
+      border-radius: 16px; padding: 20px 16px 16px;
+      margin: 0 16px 16px;
+      text-align: center;
+    }
+    #scr-epreuve .ep-icon-circle {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: white;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 10px;
+      color: #7C3AED;
+    }
+    #scr-epreuve .ep-h-title {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 18px;
+      color: var(--c-dark); line-height: 1.15; margin-bottom: 8px;
+    }
+    #scr-epreuve .ep-h-badges {
+      display: flex; justify-content: center; gap: 6px; margin-bottom: 14px;
+    }
+    #scr-epreuve .ep-h-badge {
+      background: rgba(255,255,255,0.7);
+      padding: 3px 10px; border-radius: 999px;
+      font-family: 'Inter'; font-weight: 800; font-size: 11px;
+      color: var(--c-dark);
+    }
+    #scr-epreuve .ep-h-badge.b1 {
+      background: #7C3AED; color: white;
+    }
+    #scr-epreuve .ep-metrics {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      background: white; border-radius: 12px;
+      padding: 10px 6px;
+    }
+    #scr-epreuve .ep-metric {
+      text-align: center; padding: 4px 0;
+    }
+    #scr-epreuve .ep-metric .m-ic {
+      color: #7C3AED; font-size: 14px; margin-bottom: 2px;
+    }
+    #scr-epreuve .ep-metric .m-v {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 20px; color: var(--c-dark);
+    }
+    #scr-epreuve .ep-metric .m-l {
+      font-family: 'Inter'; font-weight: 500; font-size: 10px; color: #6B7280;
+    }
+    #scr-epreuve .ep-metric + .ep-metric { border-left: 1px solid #EEE; }
+    #scr-epreuve .ep-nudge {
+      margin: 0 16px 12px;
+      background: rgba(139,92,246,0.10);
+      border: 1.5px solid rgba(139,92,246,0.25);
+      border-radius: 14px;
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px;
+    }
+    #scr-epreuve .ep-nudge .n-ic {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: #7C3AED; color: white;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #scr-epreuve .ep-nudge .n-txt { flex: 1; }
+    #scr-epreuve .ep-nudge .n-h {
+      font-family: 'Inter'; font-weight: 800; font-size: 13px; color: var(--c-dark);
+    }
+    #scr-epreuve .ep-nudge .n-s {
+      font-family: 'Inter'; font-weight: 500; font-size: 11px; color: #6B7280;
+    }
+    #scr-epreuve .ep-nudge .n-r {
+      color: #7C3AED; font-size: 16px;
+    }
+    #scr-epreuve .ep-list-h {
+      display: flex; align-items: center; gap: 8px;
+      padding: 0 20px 8px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 14px; color: var(--c-dark);
+    }
+    #scr-epreuve .ep-item {
+      background: white; margin: 0 16px 8px;
+      border: 1.5px solid #EEE; border-radius: 14px;
+      padding: 12px 14px;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    #scr-epreuve .ep-item .ep-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #F3F4F6; color: var(--c-dark);
+      font-family: 'Inter'; font-weight: 900; font-size: 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #scr-epreuve .ep-item .ep-i-body { flex: 1; }
+    #scr-epreuve .ep-item .ep-i-title {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 12px;
+      color: var(--c-dark); line-height: 1.2; margin-bottom: 4px;
+    }
+    #scr-epreuve .ep-item .ep-i-meta {
+      display: flex; gap: 8px; font-family: 'Inter'; font-weight: 500; font-size: 10px;
+      color: #6B7280; margin-bottom: 6px;
+    }
+    #scr-epreuve .ep-item .ep-i-meta .qtype {
+      background: rgba(255,204,0,0.15); padding: 1px 6px; border-radius: 4px;
+      color: var(--c-primary-shadow); font-weight: 800;
+    }
+    #scr-epreuve .ep-item .ep-i-faire {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px;
+      border: 1px solid #E5E5E5; border-radius: 999px;
+      font-family: 'Inter'; font-weight: 800; font-size: 10px; color: var(--c-dark);
+    }
+    #scr-epreuve .ep-cta {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 10px 16px 30px;
+      background: white;
+      border-top: 1px solid #EEE;
+    }
+    #scr-epreuve .ep-cta .ep-btn {
+      background: var(--c-primary); color: var(--c-dark);
+      padding: 15px 20px; border-radius: 14px;
+      text-align: center;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 15px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      box-shadow: 0 4px 0 var(--c-primary-shadow);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.15s ease;
+    }
+    #scr-epreuve .ep-cta .ep-btn.tapped {
+      transform: translateY(4px); box-shadow: 0 0 0 var(--c-primary-shadow);
+    }
+
+    /* ============================================================
+       SCENE 14 : EXERCISE PRACTICE (ref 14)
+       ============================================================ */
+    #scr-exo { background: white; display: flex; flex-direction: column; padding: 60px 0 0; }
+    #scr-exo .exo-top {
+      display: flex; align-items: center; padding: 8px 16px 10px;
+      border-bottom: 1px solid #F0F0F0;
+    }
+    #scr-exo .exo-top .exo-x {
+      color: var(--c-primary-shadow); font-size: 22px; margin-right: 12px;
+    }
+    #scr-exo .exo-top .exo-tt {
+      flex: 1;
+      font-family: 'Montserrat'; font-weight: 700; font-size: 14px;
+      color: #6B7280; line-height: 1.2;
+    }
+    #scr-exo .exo-top .exo-timer {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 14px;
+      color: var(--c-dark);
+    }
+    #scr-exo .exo-teil-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #7C3AED; color: white;
+      padding: 6px 12px; border-radius: 999px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 12px;
+      margin: 12px 16px 8px;
+      align-self: flex-start;
+      box-shadow: 0 3px 0 #6D28D9;
+    }
+    #scr-exo .exo-sections {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 0 16px;
+    }
+    #scr-exo .exo-sec-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px;
+      background: #F9F9FB;
+      border-radius: 8px;
+      font-family: 'Inter'; font-weight: 700; font-size: 12px; color: var(--c-dark);
+    }
+    #scr-exo .exo-sec-row .l { display: flex; align-items: center; gap: 8px; }
+    #scr-exo .exo-title {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 18px;
+      color: var(--c-dark); padding: 14px 16px 6px;
+      line-height: 1.2;
+    }
+    #scr-exo .exo-p {
+      padding: 4px 16px 12px;
+      font-family: 'Inter'; font-weight: 400; font-size: 12px;
+      color: var(--c-dark); line-height: 1.5;
+    }
+    #scr-exo .exo-p b { font-weight: 700; }
+    #scr-exo .exo-exemples-btn {
+      align-self: flex-start; margin: 0 16px 10px;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; background: #F3F4F6; border-radius: 6px;
+      font-family: 'Inter'; font-weight: 700; font-size: 10px; color: #6B7280;
+    }
+    #scr-exo .exo-collapse {
+      align-self: center; margin: 4px 0 8px;
+      display: inline-flex; align-items: center; gap: 4px;
+      color: var(--c-primary-shadow);
+      font-family: 'Inter'; font-weight: 700; font-size: 11px;
+    }
+    #scr-exo .exo-question {
+      background: #FEF9E7; border: 1px solid rgba(255,204,0,0.4);
+      border-radius: 12px;
+      margin: 0 16px 8px;
+      padding: 10px 12px;
+      font-family: 'Inter'; font-weight: 700; font-size: 12px; color: var(--c-dark);
+    }
+    #scr-exo .exo-options {
+      padding: 0 16px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    #scr-exo .exo-opt {
+      display: flex; align-items: center; gap: 10px;
+      background: white;
+      border: 1.5px solid #E5E5E5;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: 'Inter'; font-weight: 500; font-size: 12px; color: var(--c-dark);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    #scr-exo .exo-opt .exo-radio {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid #D0D0D0;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    #scr-exo .exo-opt.selected {
+      background: rgba(88,204,2,0.10);
+      border-color: #58CC02;
+    }
+    #scr-exo .exo-opt.selected .exo-radio {
+      border-color: #58CC02;
+      background: #58CC02;
+      color: white;
+    }
+    #scr-exo .exo-nav {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 8px 16px 24px;
+      background: white; border-top: 1px solid #F0F0F0;
+      display: flex; justify-content: center;
+    }
+    #scr-exo .exo-nav .exo-next {
+      background: transparent; color: var(--c-dark);
+      border: 1.5px solid #E5E5E5; border-radius: 12px;
+      padding: 10px 24px;
+      font-family: 'Montserrat'; font-weight: 900; font-size: 12px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    /* ============================================================
+       FINAL CTA overlay
+       ============================================================ */
+    .final-cta {
+      position: absolute;
+      left: 72px; right: 72px; bottom: 100px;
+      display: flex; flex-direction: column; align-items: center;
+      opacity: 0;
+      z-index: 25;
+    }
+    .final-cta img { height: 100px; margin-bottom: 12px; }
+    .final-cta .fc-brand {
+      font-family: 'Montserrat'; font-weight: 900; font-size: 44px;
+      color: var(--c-primary); text-align: center;
+      letter-spacing: -0.01em;
+    }
+    .final-cta .fc-tagline {
+      font-family: 'Inter'; font-weight: 600; font-size: 22px;
+      color: white; text-align: center; margin-top: 10px;
+      opacity: 0.9;
+    }
+    .final-cta .fc-badges {
+      display: flex; gap: 12px; margin-top: 22px;
+    }
+    .final-cta .fc-badge {
+      background: #111; color: white; border-radius: 12px;
+      padding: 10px 18px;
+      font-family: 'Inter'; font-weight: 700; font-size: 15px;
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="amb-blob a"></div>
+    <div class="amb-blob b"></div>
+
+    <div class="caption-top">
+      <div class="caption-slot" id="cap-1">1. Un tap sur l'app</div>
+      <div class="caption-slot" id="cap-2">2. Choisis ta langue</div>
+      <div class="caption-slot" id="cap-3">3. Les vrais formats</div>
+      <div class="caption-slot" id="cap-4">4. 4 modules complets</div>
+      <div class="caption-slot" id="cap-5">5. Le pourquoi de chaque erreur</div>
+      <div class="caption-slot" id="cap-6">6. Ton bot IA 24/7</div>
+      <div class="caption-slot" id="cap-7">7. Classement hebdo</div>
+      <div class="caption-slot" id="cap-8">8. Compte Google ou Apple</div>
+      <div class="caption-slot" id="cap-9">9. Un compte en <span class="yellow">10 secondes</span></div>
+      <div class="caption-slot" id="cap-10">10. Willkommen !</div>
+      <div class="caption-slot" id="cap-11">11. Ton dashboard t'accueille</div>
+      <div class="caption-slot" id="cap-12">12. Choisis ton epreuve</div>
+      <div class="caption-slot" id="cap-13">13. Detail de l'epreuve</div>
+      <div class="caption-slot" id="cap-14">14. Premier exercice</div>
+    </div>
+
+    <!-- Preload cache Iconify -->
+    <div aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">
+      <iconify-icon icon="lucide:home"></iconify-icon>
+      <iconify-icon icon="lucide:book-open"></iconify-icon>
+      <iconify-icon icon="lucide:book-marked"></iconify-icon>
+      <iconify-icon icon="lucide:user"></iconify-icon>
+      <iconify-icon icon="lucide:bell"></iconify-icon>
+      <iconify-icon icon="lucide:flame"></iconify-icon>
+      <iconify-icon icon="lucide:zap"></iconify-icon>
+      <iconify-icon icon="lucide:trophy"></iconify-icon>
+      <iconify-icon icon="lucide:target"></iconify-icon>
+      <iconify-icon icon="lucide:pencil-line"></iconify-icon>
+      <iconify-icon icon="lucide:mic"></iconify-icon>
+      <iconify-icon icon="lucide:headphones"></iconify-icon>
+      <iconify-icon icon="lucide:languages"></iconify-icon>
+      <iconify-icon icon="lucide:lock"></iconify-icon>
+      <iconify-icon icon="lucide:crown"></iconify-icon>
+      <iconify-icon icon="lucide:clock"></iconify-icon>
+      <iconify-icon icon="lucide:star"></iconify-icon>
+      <iconify-icon icon="lucide:list-checks"></iconify-icon>
+      <iconify-icon icon="lucide:play"></iconify-icon>
+      <iconify-icon icon="lucide:check"></iconify-icon>
+      <iconify-icon icon="lucide:x"></iconify-icon>
+      <iconify-icon icon="lucide:arrow-left"></iconify-icon>
+      <iconify-icon icon="lucide:share-2"></iconify-icon>
+      <iconify-icon icon="lucide:search"></iconify-icon>
+      <iconify-icon icon="lucide:sliders-horizontal"></iconify-icon>
+      <iconify-icon icon="lucide:chevron-right"></iconify-icon>
+      <iconify-icon icon="lucide:chevron-down"></iconify-icon>
+      <iconify-icon icon="lucide:apple"></iconify-icon>
+      <iconify-icon icon="lucide:info"></iconify-icon>
+      <iconify-icon icon="lucide:rocket"></iconify-icon>
+      <iconify-icon icon="lucide:flag"></iconify-icon>
+      <iconify-icon icon="lucide:message-square-heart"></iconify-icon>
+      <iconify-icon icon="lucide:check-circle-2"></iconify-icon>
+      <iconify-icon icon="lucide:chevron-up"></iconify-icon>
+      <iconify-icon icon="lucide:contact-round"></iconify-icon>
+      <iconify-icon icon="lucide:gamepad-2"></iconify-icon>
+      <iconify-icon icon="lucide:eye"></iconify-icon>
+      <iconify-icon icon="lucide:send"></iconify-icon>
+      <iconify-icon icon="lucide:radar"></iconify-icon>
+      <iconify-icon icon="lucide:map-pin"></iconify-icon>
+      <iconify-icon icon="lucide:lightbulb"></iconify-icon>
+      <iconify-icon icon="lucide:sparkles"></iconify-icon>
+      <iconify-icon icon="lucide:handshake"></iconify-icon>
+      <iconify-icon icon="lucide:cloud"></iconify-icon>
+      <iconify-icon icon="lucide:swords"></iconify-icon>
+      <iconify-icon icon="lucide:message-circle"></iconify-icon>
+      <iconify-icon icon="lucide:music"></iconify-icon>
+      <iconify-icon icon="lucide:video"></iconify-icon>
+      <iconify-icon icon="lucide:user-plus"></iconify-icon>
+      <iconify-icon icon="lucide:layout-panel-top"></iconify-icon>
+      <iconify-icon icon="twemoji:flag-france"></iconify-icon>
+      <iconify-icon icon="twemoji:flag-united-kingdom"></iconify-icon>
+      <iconify-icon icon="flat-color-icons:google"></iconify-icon>
+      <iconify-icon icon="mdi:safari"></iconify-icon>
+      <iconify-icon icon="ph:spotify-logo-fill"></iconify-icon>
+      <iconify-icon icon="simple-icons:openai"></iconify-icon>
+      <iconify-icon icon="ic:baseline-apple"></iconify-icon>
+      <iconify-icon icon="mdi:google-play"></iconify-icon>
+    </div>
+
+    <!-- Camera + phone frame persistent -->
+    <div class="camera" id="camera">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+
+        <!-- ============= 1 : IOS HOME ============= -->
+        <section class="screen-content" id="scr-ios">
+          <div class="ios-topbar">
+            <span>07:44</span>
+            <span>••• LTE 32</span>
+          </div>
+          <div class="ios-grid">
+            <div class="ios-app"><div class="ic gmail">M<span class="badge">273</span></div><div class="name">Gmail</div></div>
+            <div class="ios-app"><div class="ic meet"><iconify-icon icon="lucide:video" width="24"></iconify-icon></div><div class="name">Meet</div></div>
+            <div class="ios-app"><div class="ic contacts"><iconify-icon icon="lucide:contact-round" width="24"></iconify-icon></div><div class="name">Contacts Sync</div></div>
+            <div class="ios-app"><div class="ic photos"></div><div class="name">Google Photos</div></div>
+
+            <div class="ios-app"><div class="ic linkedin">in<span class="badge">4</span></div><div class="name">LinkedIn</div></div>
+            <div class="ios-app"><div class="ic games"><iconify-icon icon="lucide:gamepad-2" width="24"></iconify-icon></div><div class="name">Games</div></div>
+            <div class="ios-app"><div class="ic preview"><iconify-icon icon="lucide:eye" width="20" style="color:#00E1FF"></iconify-icon></div><div class="name">Preview</div></div>
+            <div class="ios-app"><div class="ic testflight"><iconify-icon icon="lucide:send" width="20"></iconify-icon></div><div class="name">TestFlight</div></div>
+
+            <div class="ios-app"><div class="ic yango">YANGO</div><div class="name">Yango Lite</div></div>
+            <div class="ios-app"><div class="ic starlink"><iconify-icon icon="lucide:radar" width="22"></iconify-icon></div><div class="name">Starlink</div></div>
+            <div class="ios-app"><div class="ic tohome">M</div><div class="name">Back To Home</div></div>
+            <div class="ios-app"><div class="ic maps"><iconify-icon icon="lucide:map-pin" width="24"></iconify-icon></div><div class="name">Google Maps</div></div>
+
+            <div class="ios-app"><div class="ic keep"><iconify-icon icon="lucide:lightbulb" width="22"></iconify-icon></div><div class="name">Google Keep</div></div>
+            <div class="ios-app"><div class="ic spotify"><iconify-icon icon="ph:spotify-logo-fill" width="24"></iconify-icon></div><div class="name">Spotify</div></div>
+            <div class="ios-app"><div class="ic gemini"><iconify-icon icon="lucide:sparkles" width="20" style="color:white"></iconify-icon></div><div class="name">Gemini</div></div>
+            <div class="ios-app"><div class="ic sales"><iconify-icon icon="lucide:handshake" width="20"></iconify-icon><span class="badge">1</span></div><div class="name">Next Sales</div></div>
+
+            <div class="ios-app"><div class="ic gcloud"><iconify-icon icon="lucide:cloud" width="22" style="color:#4285F4"></iconify-icon></div><div class="name">Google Cloud</div></div>
+            <div class="ios-app"><div class="ic leveldevil"><iconify-icon icon="lucide:swords" width="20"></iconify-icon></div><div class="name">Level Devil</div></div>
+            <div class="ios-app"><div class="ic momo">MoMo</div><div class="name">MoMo</div></div>
+            <div class="ios-app"><div class="ic analytics"><iconify-icon icon="lucide:bar-chart-3" width="22"></iconify-icon></div><div class="name">Analytics</div></div>
+
+            <div class="ios-app"><div class="ic chatgpt"><iconify-icon icon="simple-icons:openai" width="24"></iconify-icon></div><div class="name">ChatGPT</div></div>
+            <div class="ios-app target"><div class="ic"><img src="../../../assets/logo_no_bg.png" alt="Deutsch Exam" /></div><div class="name">Deutsch Exam</div></div>
+            <div class="ios-app"><div class="ic jigsolitaire"><iconify-icon icon="lucide:puzzle" width="22"></iconify-icon></div><div class="name">Jigsolitaire</div></div>
+            <div class="ios-app"></div>
+          </div>
+          <div class="ios-search"><iconify-icon icon="lucide:search" width="14"></iconify-icon>Search</div>
+          <div class="ios-dock">
+            <div class="ic phone"><iconify-icon icon="lucide:phone" width="26"></iconify-icon></div>
+            <div class="ic safari"><iconify-icon icon="mdi:safari" width="30"></iconify-icon></div>
+            <div class="ic msg"><iconify-icon icon="lucide:message-circle" width="26"></iconify-icon></div>
+            <div class="ic music"><iconify-icon icon="lucide:music" width="26"></iconify-icon></div>
+          </div>
+          <div class="ripple" id="ios-ripple"></div>
+          <div class="explosion" id="ios-boom"></div>
+        </section>
+
+        <!-- ============= 2 : LANGUAGE SELECTION ============= -->
+        <section class="screen-content" id="scr-lang">
+          <div class="lang-title">Choose your language</div>
+          <div class="lang-sub">Choisis ta langue</div>
+          <div class="lang-cards">
+            <div class="lang-card" id="lang-fr">
+              <span class="flag"><iconify-icon icon="twemoji:flag-france" width="48"></iconify-icon></span>
+              <div class="info">
+                <div class="name">Français</div>
+                <div class="hint">Continuer en français</div>
+              </div>
+              <span class="check"><iconify-icon icon="lucide:check-circle-2" width="26" style="color:var(--c-primary-shadow)"></iconify-icon></span>
+            </div>
+            <div class="lang-card">
+              <span class="flag"><iconify-icon icon="twemoji:flag-united-kingdom" width="48"></iconify-icon></span>
+              <div class="info">
+                <div class="name">English</div>
+                <div class="hint">Continue in English</div>
+              </div>
+              <span class="check"><iconify-icon icon="lucide:check-circle-2" width="26" style="color:var(--c-primary-shadow)"></iconify-icon></span>
+            </div>
+          </div>
+          <div class="lang-footer">You can change this later in settings · Tu pourras changer plus tard dans les paramètres</div>
+        </section>
+
+        <!-- ============= 3 : ONBOARDING - Formats (vectoriel abstrait) ============= -->
+        <section class="screen-content onb" id="scr-onb3">
+          <div class="onb-hero">
+            <div class="onb-skip">Passer</div>
+            <div class="o3-center">
+              <iconify-icon icon="lucide:graduation-cap" width="90"></iconify-icon>
+            </div>
+            <div class="o3-orbit">
+              <div class="o3-badge goethe" id="o3-b1"><iconify-icon icon="lucide:book-open" width="14"></iconify-icon> Goethe</div>
+              <div class="o3-badge telc" id="o3-b2"><iconify-icon icon="lucide:book-open" width="14"></iconify-icon> TELC</div>
+              <div class="o3-badge osd" id="o3-b3"><iconify-icon icon="lucide:book-open" width="14"></iconify-icon> ÖSD</div>
+              <div class="o3-badge testdaf" id="o3-b4"><iconify-icon icon="lucide:book-open" width="14"></iconify-icon> TestDaF</div>
+            </div>
+          </div>
+          <div class="onb-body">
+            <div class="onb-title">Entraîne-toi sur les vrais<br/>formats d'examen</div>
+            <div class="onb-sub">Goethe, TELC ou ÖSD — chaque exercice reproduit le format officiel de ton examen.</div>
+            <div class="onb-nav">
+              <div class="onb-dots"><span class="onb-dot active"></span><span class="onb-dot"></span><span class="onb-dot"></span><span class="onb-dot"></span><span class="onb-dot"></span></div>
+              <div class="onb-next" id="o3-next">SUIVANT</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= 4 : ONBOARDING - 4 modules (vectoriel) ============= -->
+        <section class="screen-content onb" id="scr-onb4">
+          <div class="onb-hero">
+            <div class="onb-skip">Passer</div>
+            <div class="o4-phones">
+              <div class="o4-p p1">
+                <div class="o4-line"></div>
+                <div class="o4-line" style="width:70%;"></div>
+                <div class="o4-play"><iconify-icon icon="lucide:play" width="20" style="color:var(--c-dark)"></iconify-icon></div>
+                <div class="o4-line" style="width:50%;"></div>
+                <div class="o4-line" style="width:80%;"></div>
+              </div>
+              <div class="o4-p p2">
+                <div class="o4-line" style="width:60%;"></div>
+                <div class="o4-line"></div>
+                <div class="o4-line" style="width:90%;"></div>
+                <div class="o4-line" style="width:70%;"></div>
+                <div class="o4-line" style="width:80%;"></div>
+                <div class="o4-line"></div>
+                <div class="o4-mic-btn"><iconify-icon icon="lucide:mic" width="18"></iconify-icon></div>
+              </div>
+              <div class="o4-p p3">
+                <div class="o4-line" style="background:#FBBF24;"></div>
+                <div class="o4-line" style="width:70%;"></div>
+                <div class="o4-line" style="width:90%;background:#FBBF24;"></div>
+                <div class="o4-line" style="width:60%;"></div>
+                <div class="o4-line" style="width:80%;background:#FBBF24;"></div>
+              </div>
+              <div class="o4-bot" id="o4-bot"><iconify-icon icon="lucide:bot" width="30"></iconify-icon></div>
+            </div>
+          </div>
+          <div class="onb-body">
+            <div class="onb-title">Les 4 modules.<br/>Même le Sprechen.</div>
+            <div class="onb-sub">Notre bot IA joue le rôle de ton partenaire d'examen. Il pose des questions, tu réponds à voix haute.</div>
+            <div class="onb-nav">
+              <div class="onb-dots"><span class="onb-dot"></span><span class="onb-dot active"></span><span class="onb-dot"></span><span class="onb-dot"></span><span class="onb-dot"></span></div>
+              <div class="onb-next" id="o4-next">SUIVANT</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= 5 : ONBOARDING - Corrections (vectoriel) ============= -->
+        <section class="screen-content onb" id="scr-onb5">
+          <div class="onb-hero">
+            <div class="onb-skip">Passer</div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:30px; position:relative; z-index:2;">
+              <div class="o5-score" id="o5-score">
+                <div class="o5-pct" id="o5-pct">75%</div>
+                <div style="font-family:Inter;font-weight:700;font-size:11px;color:#6B7280;letter-spacing:0.06em;">SCORE BRUT</div>
+              </div>
+              <div class="o5-arrow-chain">
+                <div class="o5-step err" id="o5-s1"><iconify-icon icon="lucide:x" width="26"></iconify-icon></div>
+                <iconify-icon class="a" icon="lucide:arrow-right" width="20"></iconify-icon>
+                <div class="o5-step bulb" id="o5-s2"><iconify-icon icon="lucide:lightbulb" width="26"></iconify-icon></div>
+                <iconify-icon class="a" icon="lucide:arrow-right" width="20"></iconify-icon>
+                <div class="o5-step ok" id="o5-s3"><iconify-icon icon="lucide:check" width="26"></iconify-icon></div>
+              </div>
+            </div>
+          </div>
+          <div class="onb-body">
+            <div class="onb-title">Pas juste ton score.<br/>Le pourquoi de chaque erreur.</div>
+            <div class="onb-sub">Pour chaque erreur : la correction, la règle de grammaire et un exemple. Tu arrêtes de faire les mêmes.</div>
+            <div class="onb-nav">
+              <div class="onb-dots"><span class="onb-dot"></span><span class="onb-dot"></span><span class="onb-dot active"></span><span class="onb-dot"></span><span class="onb-dot"></span></div>
+              <div class="onb-next" id="o5-next">SUIVANT</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= 6 : ONBOARDING - Bot IA (vectoriel) ============= -->
+        <section class="screen-content onb" id="scr-onb6">
+          <div class="onb-hero">
+            <div class="onb-skip">Passer</div>
+            <div class="o6-chat">
+              <div class="o6-bubble user" id="o6-b1">Wie sagt man "Akkusativ"?</div>
+              <div class="o6-bubble bot" id="o6-b2">
+                <span class="o6-bot-avatar"><iconify-icon icon="lucide:bot" width="20"></iconify-icon></span>
+                <span>L'Akkusativ répond à la question <b>Wen ?</b> ou <b>Was ?</b> — ex : Ich sehe <b>den Mann</b>.</span>
+              </div>
+              <div class="o6-bubble user" id="o6-b3">Merci ! Et pour "der/die/das" ?</div>
+            </div>
+          </div>
+          <div class="onb-body">
+            <div class="onb-title">Pose toutes tes questions<br/>au bot IA</div>
+            <div class="onb-sub">Grammaire, vocabulaire, conjugaison — demande, il t'explique. Comme un prof disponible 24h/24.</div>
+            <div class="onb-nav">
+              <div class="onb-dots"><span class="onb-dot"></span><span class="onb-dot"></span><span class="onb-dot"></span><span class="onb-dot active"></span><span class="onb-dot"></span></div>
+              <div class="onb-next" id="o6-next">SUIVANT</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= 7 : ONBOARDING - Leaderboard (podium vectoriel) ============= -->
+        <section class="screen-content onb" id="scr-onb7">
+          <div class="onb-hero">
+            <div class="onb-skip">Passer</div>
+            <div class="o7-confetti-anchor" id="o7-confetti"></div>
+            <div class="o7-podium">
+              <div class="o7-block" id="o7-blk2">
+                <div class="o7-avatar a2"><iconify-icon icon="lucide:user-round" width="30"></iconify-icon></div>
+                <div class="o7-step s2">2</div>
+              </div>
+              <div class="o7-block" id="o7-blk1">
+                <div class="o7-crown" id="o7-crown"><iconify-icon icon="lucide:crown" width="30"></iconify-icon></div>
+                <div class="o7-avatar a1"><iconify-icon icon="lucide:user-round" width="30"></iconify-icon></div>
+                <div class="o7-step s1">1</div>
+              </div>
+              <div class="o7-block" id="o7-blk3">
+                <div class="o7-avatar a3"><iconify-icon icon="lucide:user-round" width="30"></iconify-icon></div>
+                <div class="o7-step s3">3</div>
+              </div>
+            </div>
+          </div>
+          <div class="onb-body">
+            <div class="onb-title">Classement hebdomadaire.<br/>Qui sera le Meister ?</div>
+            <div class="onb-sub">Chaque exercice te rapporte des points. Le premier est couronné Meister de la semaine.</div>
+            <div class="onb-nav">
+              <div class="onb-dots"><span class="onb-dot"></span><span class="onb-dot"></span><span class="onb-dot"></span><span class="onb-dot"></span><span class="onb-dot active"></span></div>
+              <div class="onb-next" id="o7-next">TERMINER</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= 8 : AUTH WELCOME ============= -->
+        <section class="screen-content" id="scr-auth">
+          <div class="auth-logo-row">
+            <img src="../../../assets/logo_no_bg.png" alt="Logo" />
+            <div class="auth-brand">DEUTSCH<br />EXAM</div>
+          </div>
+          <div class="auth-title">Bienvenue sur<br />Deutsch Exam</div>
+          <div class="auth-sub">Authentifie-toi pour accéder à ton espace<br />d'entraînement et suivre ta progression.</div>
+          <div class="auth-btn google" id="auth-google">
+            <span class="g-logo"><iconify-icon icon="flat-color-icons:google" width="22"></iconify-icon></span>
+            <span>Continuer avec Google</span>
+          </div>
+          <div class="auth-btn apple">
+            <iconify-icon icon="lucide:apple" width="22" style="color:white"></iconify-icon>
+            <span>Continuer avec Apple</span>
+          </div>
+          <div class="auth-legal">
+            En continuant, tu acceptes les <a href="#">Conditions d'utilisation</a> et la<br /><a href="#">Politique de confidentialité</a>.
+          </div>
+        </section>
+
+        <!-- ============= 9 : GOOGLE ACCOUNT PICKER ============= -->
+        <section class="screen-content" id="scr-google">
+          <div class="g-backdrop"></div>
+          <div class="g-sheet" id="g-sheet">
+            <div class="g-topbar">
+              <span class="g-close"><iconify-icon icon="lucide:x" width="18"></iconify-icon></span>
+              <span class="g-url">accounts.google.com</span>
+              <span class="g-menu"><iconify-icon icon="lucide:layout-panel-top" width="16"></iconify-icon></span>
+            </div>
+            <div class="g-brand">
+              <span class="g-glyph"></span>
+              <span class="g-txt">Sign in with Google</span>
+            </div>
+            <div class="g-title">Choose an account</div>
+            <div class="g-context">to continue to <b>Deutsch Exam</b></div>
+            <div class="g-acct-list">
+              <div class="g-acct" id="g-acct-1">
+                <div class="g-ava a1">R</div>
+                <div class="g-info">
+                  <div class="g-name">Roosvelt Delano</div>
+                  <div class="g-email">delanoroosvelt733@gmail.com</div>
+                </div>
+              </div>
+              <div class="g-acct">
+                <div class="g-ava a2">Dnet</div>
+                <div class="g-info">
+                  <div class="g-name">Dnet</div>
+                  <div class="g-email">dnet.infinity@gmail.com</div>
+                </div>
+                <div class="g-status">Signed out</div>
+              </div>
+              <div class="g-acct">
+                <div class="g-ava a3">D</div>
+                <div class="g-info">
+                  <div class="g-name">Delano Roosvelt TOUNGSI YOUMBISSI</div>
+                  <div class="g-email">delano.toungsi@facsciences-uy1.cm</div>
+                </div>
+                <div class="g-status">Signed out</div>
+              </div>
+              <div class="g-acct">
+                <div class="g-ava a4">D</div>
+                <div class="g-info">
+                  <div class="g-name">Delano Roosvelt TOUNGSI YOUMBISSI</div>
+                  <div class="g-email">delano.toungsi@gmail.com</div>
+                </div>
+              </div>
+              <div class="g-acct">
+                <div class="g-ava" style="background:transparent;color:#B0B3B8;"><iconify-icon icon="lucide:user-plus" width="22"></iconify-icon></div>
+                <div class="g-use-other">Use another account</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= 10 : WILLKOMMEN DIALOG ============= -->
+        <section class="screen-content" id="scr-willk">
+          <div class="w-app-bg"></div>
+          <div class="w-overlay"></div>
+          <div class="w-confetti" id="w-confetti"></div>
+          <div class="w-dialog-anchor">
+            <div class="w-dialog" id="w-dialog">
+              <div class="w-emoji">🎉</div>
+              <div class="w-title">Willkommen, Dnet !</div>
+              <div class="w-sub">Ton compte est prêt.<br />Bienvenue dans Deutsch Exam !</div>
+              <div class="w-cta" id="w-cta">
+                <iconify-icon icon="lucide:rocket" width="18" style="color:var(--c-dark)"></iconify-icon>
+                C'EST PARTI !
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============= 11 : HOME DASHBOARD (recreation fidele Flutter) ============= -->
+        <section class="screen-content" id="scr-home">
+          <div class="h-topbar">
+            <div class="h-brand">
+              <img src="../../../assets/logo_no_bg.png" alt="Logo" />
+              <div class="h-brand-txt">DEUTSCH<br/>EXAM</div>
+            </div>
+            <div class="h-title">Deutsch Exam</div>
+            <div class="h-streak">
+              <span class="h-fire"><iconify-icon icon="lucide:flame" width="26" style="color:#EA580C"></iconify-icon></span>
+              <span>0 STREAK</span>
+            </div>
+          </div>
+          <div class="h-content">
+            <div class="h-greeting" id="h-greeting">Salut Dnet ! Ta série t'attend.</div>
+
+            <div class="h-credit-card" id="h-credit-card">
+              <div class="h-cred-left">
+                <iconify-icon icon="lucide:zap" width="18" style="color:var(--c-primary-shadow)"></iconify-icon>
+                320 crédits IA
+              </div>
+              <div class="h-cred-btn">Recharger</div>
+            </div>
+
+            <div class="h-rank-card" id="h-rank-card">
+              <div class="h-rank-medal"><iconify-icon icon="lucide:trophy" width="18" style="color:var(--c-primary-shadow)"></iconify-icon></div>
+              <div class="h-rank-txt">
+                <div class="h-rank-name">Non classé</div>
+                <div class="h-rank-sub">cette semaine</div>
+              </div>
+              <div class="h-rank-pts">
+                0 pts
+                <div class="h-rank-badge">B1</div>
+              </div>
+            </div>
+
+            <div class="h-nudge-card" id="h-nudge-card">
+              <div class="h-avas">
+                <span class="h-ava">A</span>
+                <span class="h-ava b">B</span>
+                <span class="h-ava c">C</span>
+                <span class="h-ava d">D</span>
+                <span class="h-ava e">E</span>
+              </div>
+              15 élèves du B1 travaillent Sprechen en ce moment
+            </div>
+
+            <div class="h-goals" id="h-goals">
+              <div class="h-goals-head">
+                <div class="h-goals-title"><span class="h-flag"><iconify-icon icon="lucide:flag" width="18"></iconify-icon></span>Objectifs du jour</div>
+                <div class="h-goals-meta">
+                  <span class="h-new">NOUVEAU</span>
+                  <span class="h-count">0/3</span>
+                </div>
+              </div>
+              <div class="h-goal-row">
+                <div class="h-goal-ic p"><iconify-icon icon="lucide:book-open" width="12"></iconify-icon></div>
+                <div class="h-goal-txt">Ajoute 3 mots à ton vocabulaire</div>
+                <div class="h-goal-cnt">0/3 <iconify-icon icon="lucide:chevron-right" width="12"></iconify-icon></div>
+              </div>
+              <div class="h-goal-row">
+                <div class="h-goal-ic g"><iconify-icon icon="lucide:pencil-line" width="12"></iconify-icon></div>
+                <div class="h-goal-txt">Écris 1 texte Schreiben aujourd'hui</div>
+                <div class="h-goal-cnt">0/1 <iconify-icon icon="lucide:chevron-right" width="12"></iconify-icon></div>
+              </div>
+              <div class="h-goal-row">
+                <div class="h-goal-ic"><iconify-icon icon="lucide:pencil-line" width="12"></iconify-icon></div>
+                <div class="h-goal-txt">Tente le sujet complet ce week-end</div>
+                <div class="h-goal-cnt">0/1 <iconify-icon icon="lucide:chevron-right" width="12"></iconify-icon></div>
+              </div>
+            </div>
+
+            <div class="h-mods" id="h-mods">
+              <div class="h-mod sprechen">
+                <iconify-icon icon="lucide:mic" width="28" style="color:white"></iconify-icon>
+                <div class="h-mod-lbl">SPRECHEN</div>
+              </div>
+              <div class="h-mod schreiben">
+                <iconify-icon icon="lucide:pencil-line" width="28" style="color:white"></iconify-icon>
+                <div class="h-mod-lbl">SCHREIBEN</div>
+              </div>
+            </div>
+          </div>
+          <div class="h-help"><iconify-icon icon="lucide:message-square-heart" width="14"></iconify-icon>BESOIN D'AIDE</div>
+          <div class="h-bnav">
+            <div class="h-tab active"><span class="h-tab-ic"><iconify-icon icon="lucide:home" width="20"></iconify-icon></span>ACCUEIL</div>
+            <div class="h-tab" id="h-tab-examen"><span class="h-tab-ic"><iconify-icon icon="lucide:book-open" width="20"></iconify-icon></span>EXAMEN</div>
+            <div class="h-tab"><span class="h-tab-ic"><iconify-icon icon="lucide:languages" width="20"></iconify-icon></span>VOCABULAIRE</div>
+            <div class="h-tab"><span class="h-tab-ic"><iconify-icon icon="lucide:user" width="20"></iconify-icon></span>PROFIL</div>
+          </div>
+        </section>
+
+        <!-- ============= 12 : EXAMEN LIST (recreation fidele Flutter) ============= -->
+        <section class="screen-content" id="scr-examen">
+          <div class="h-topbar">
+            <div class="h-brand">
+              <img src="../../../assets/logo_no_bg.png" alt="Logo" />
+              <div class="h-brand-txt">DEUTSCH<br/>EXAM</div>
+            </div>
+            <div class="h-title">Examen</div>
+            <div class="h-actions">
+              <span style="color:#6B7280;"><iconify-icon icon="lucide:sliders-horizontal" width="20"></iconify-icon></span>
+              <span style="background:#FF4B4B;color:white;padding:2px 7px;border-radius:999px;font-family:Inter;font-weight:900;font-size:10px;">99+</span>
+            </div>
+          </div>
+          <div class="e-chip-row" id="e-chips">
+            <div class="e-chip" id="chip-tout">Tout</div>
+            <div class="e-chip"><iconify-icon icon="lucide:headphones" width="12"></iconify-icon>Hören</div>
+            <div class="e-chip" id="chip-lesen"><iconify-icon icon="lucide:book-open" width="12"></iconify-icon>Lesen</div>
+            <div class="e-chip"><iconify-icon icon="lucide:pencil-line" width="12"></iconify-icon>Schreiben</div>
+          </div>
+          <div class="e-list">
+            <div class="e-card" id="e-card-1">
+              <div class="e-card-head">
+                <span class="e-lock"><iconify-icon icon="lucide:lock" width="14"></iconify-icon></span>
+                <span class="e-premium"><iconify-icon icon="lucide:crown" width="12" style="color:white"></iconify-icon>Premium</span>
+                <span class="e-lock-r"><iconify-icon icon="lucide:lock" width="14"></iconify-icon></span>
+              </div>
+              <div class="e-title">Kurztexte, Zeitungsartikel und A…</div>
+              <div class="e-meta">
+                <span><iconify-icon icon="lucide:clock" width="10"></iconify-icon> TELC · B1 · 3 Teile · ~70 min</span>
+              </div>
+              <div class="e-desc">Lisez de courts textes informatifs, un article de journal sur l'apprentissage et associez des situatio…</div>
+              <div class="e-progress-row">
+                <div class="e-teile-txt">0/3 Teile</div>
+              </div>
+              <div class="e-btn" id="e-btn-1">COMMENCER</div>
+            </div>
+            <div class="e-card" id="e-card-2">
+              <div class="e-card-head">
+                <span class="e-lock"><iconify-icon icon="lucide:lock" width="14"></iconify-icon></span>
+                <span class="e-premium"><iconify-icon icon="lucide:crown" width="12" style="color:white"></iconify-icon>Premium</span>
+                <span class="e-lock-r"><iconify-icon icon="lucide:lock" width="14"></iconify-icon></span>
+              </div>
+              <div class="e-title">E-Mail, Pressetexte, Anzeigen, M…</div>
+              <div class="e-meta">
+                <span><iconify-icon icon="lucide:clock" width="10"></iconify-icon> ÖSD · B1 · 5 Teile · ~65 min</span>
+              </div>
+              <div class="e-desc">Lisez un e-mail personnel, des articles de presse, des petites annonces, des opinions sur un forum et…</div>
+              <div class="e-progress-row">
+                <div class="e-bar"><div class="e-fill" style="width:40%;"></div></div>
+                <div class="e-teile-txt">2/5 Teile</div>
+              </div>
+              <div class="e-btn ghost">CONTINUER</div>
+            </div>
+          </div>
+          <div class="h-help"><iconify-icon icon="lucide:message-square-heart" width="14"></iconify-icon>BESOIN D'AIDE</div>
+          <div class="h-bnav">
+            <div class="h-tab"><span class="h-tab-ic"><iconify-icon icon="lucide:home" width="20"></iconify-icon></span>ACCUEIL</div>
+            <div class="h-tab active"><span class="h-tab-ic"><iconify-icon icon="lucide:book-open" width="20"></iconify-icon></span>EXAMEN</div>
+            <div class="h-tab"><span class="h-tab-ic"><iconify-icon icon="lucide:languages" width="20"></iconify-icon></span>VOCABULAIRE</div>
+            <div class="h-tab"><span class="h-tab-ic"><iconify-icon icon="lucide:user" width="20"></iconify-icon></span>PROFIL</div>
+          </div>
+        </section>
+
+        <!-- ============= 13 : EPREUVE DETAIL (recreation fidele Flutter) ============= -->
+        <section class="screen-content" id="scr-epreuve">
+          <div class="ep-topbar">
+            <div class="ep-back"><iconify-icon icon="lucide:arrow-left" width="18"></iconify-icon></div>
+            <div class="ep-title-h">Epreuve</div>
+            <div class="ep-actions">
+              <div class="ep-a-ic"><iconify-icon icon="lucide:share-2" width="14"></iconify-icon></div>
+              <div class="ep-a-ic"><iconify-icon icon="lucide:bell" width="14"></iconify-icon></div>
+            </div>
+          </div>
+          <div class="ep-card" id="ep-card">
+            <div class="ep-icon-circle"><iconify-icon icon="lucide:book-open" width="24"></iconify-icon></div>
+            <div class="ep-h-title">Kurztexte, Zeitungsartikel<br/>und Anzeigen</div>
+            <div class="ep-h-badges">
+              <span class="ep-h-badge">TELC</span>
+              <span class="ep-h-badge b1">B1</span>
+            </div>
+            <div class="ep-metrics" id="ep-metrics">
+              <div class="ep-metric">
+                <div class="m-ic"><iconify-icon icon="lucide:clock" width="14"></iconify-icon></div>
+                <div class="m-v" id="ep-m-min">70</div>
+                <div class="m-l">min</div>
+              </div>
+              <div class="ep-metric">
+                <div class="m-ic"><iconify-icon icon="lucide:star" width="14"></iconify-icon></div>
+                <div class="m-v" id="ep-m-pts">20</div>
+                <div class="m-l">points</div>
+              </div>
+              <div class="ep-metric">
+                <div class="m-ic"><iconify-icon icon="lucide:list-checks" width="14"></iconify-icon></div>
+                <div class="m-v" id="ep-m-teile">3</div>
+                <div class="m-l">Teile</div>
+              </div>
+            </div>
+          </div>
+          <div class="ep-nudge" id="ep-nudge">
+            <div class="n-ic"><iconify-icon icon="lucide:flag" width="18"></iconify-icon></div>
+            <div class="n-txt">
+              <div class="n-h">Sois le premier ! 🚀</div>
+              <div class="n-s">Ouvre le classement de ce sujet.</div>
+            </div>
+            <div class="n-r"><iconify-icon icon="lucide:chevron-right" width="18"></iconify-icon></div>
+          </div>
+          <div class="ep-list-h"><iconify-icon icon="lucide:list-checks" width="16"></iconify-icon>Exercices (3 Teile)</div>
+          <div class="ep-item" id="ep-item-1">
+            <div class="ep-num">1</div>
+            <div class="ep-i-body">
+              <div class="ep-i-title">Kurztexte und passende Überschriften</div>
+              <div class="ep-i-meta"><span class="qtype">Zuordnung</span><span>1 Q · 5 pts · ~20 min</span></div>
+              <div class="ep-i-faire"><iconify-icon icon="lucide:play" width="10"></iconify-icon>FAIRE</div>
+            </div>
+          </div>
+          <div class="ep-item" id="ep-item-2">
+            <div class="ep-num">2</div>
+            <div class="ep-i-body">
+              <div class="ep-i-title">Zeitungsartikel über das Lernen</div>
+              <div class="ep-i-meta"><span class="qtype">QCM</span><span>6 Q · 5 pts · ~35 min</span></div>
+              <div class="ep-i-faire"><iconify-icon icon="lucide:play" width="10"></iconify-icon>FAIRE</div>
+            </div>
+          </div>
+          <div class="ep-cta">
+            <div class="ep-btn" id="ep-cta"><iconify-icon icon="lucide:play" width="16"></iconify-icon>COMMENCER</div>
+          </div>
+        </section>
+
+        <!-- ============= 14 : EXERCISE PRACTICE (recreation fidele Flutter) ============= -->
+        <section class="screen-content" id="scr-exo">
+          <div class="exo-top">
+            <div class="exo-x"><iconify-icon icon="lucide:x" width="20"></iconify-icon></div>
+            <div class="exo-tt">Zeitungsartikel über das Lernen</div>
+            <div class="exo-timer"><iconify-icon icon="lucide:clock" width="14"></iconify-icon><span id="exo-time">34:53</span></div>
+          </div>
+          <div class="exo-teil-pill" id="exo-teil"><iconify-icon icon="lucide:book-open" width="14"></iconify-icon>Teil 2<iconify-icon icon="lucide:chevron-down" width="12"></iconify-icon></div>
+          <div class="exo-sections" id="exo-sections">
+            <div class="exo-sec-row"><span class="l"><iconify-icon icon="lucide:info" width="12" style="color:#1CB0F6"></iconify-icon>Consignes</span><iconify-icon icon="lucide:chevron-down" width="14" style="color:#6B7280"></iconify-icon></div>
+            <div class="exo-sec-row"><span class="l"><iconify-icon icon="lucide:book-open" width="12" style="color:#1CB0F6"></iconify-icon>Texte</span><iconify-icon icon="lucide:chevron-down" width="14" style="color:#6B7280"></iconify-icon></div>
+          </div>
+          <div class="exo-title" id="exo-title">Viel geübt und nichts gelernt</div>
+          <div class="exo-p">Das ist Frust: Ein Schüler lernt tagelang und schreibt doch nur eine Fünf. Was ist schief gelaufen ?</div>
+          <div class="exo-p">Die 14-jährige Sara ist enttäuscht, weil sie trotz intensiven Lernens wieder eine Fünf in Englisch geschrieben hat.</div>
+          <div class="exo-exemples-btn"><iconify-icon icon="lucide:chevron-down" width="10"></iconify-icon>Exemples</div>
+          <div class="exo-collapse"><iconify-icon icon="lucide:chevron-up" width="12"></iconify-icon>Réduire l'énoncé</div>
+          <div class="exo-question" id="exo-question">Sara hat in diesem Test eine Fünf in Englisch geschrieben, ...</div>
+          <div class="exo-options" id="exo-options">
+            <div class="exo-opt" id="opt-1">
+              <div class="exo-radio"></div>
+              <span>weil sie sich auf die Klassenarbeit kaum vorbereitet hatte.</span>
+            </div>
+            <div class="exo-opt" id="opt-2">
+              <div class="exo-radio"></div>
+              <span>obwohl sie intensiv für die Klassenarbeit gelernt hatte.</span>
+            </div>
+          </div>
+          <div class="exo-nav">
+            <div class="exo-next">SUIVANT<iconify-icon icon="lucide:chevron-right" width="14"></iconify-icon></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+    <!-- Tap indicator inside camera (zoom with phone) -->
+    <div class="tap-finger" id="finger">
+      <div class="ripple-out" id="finger-ripple"></div>
+      <iconify-icon class="hand-ic" icon="lucide:hand" width="34"></iconify-icon>
+    </div>
+    </div><!-- /.camera -->
+
+    <!-- Final CTA overlay -->
+    <div class="final-cta" id="final-cta">
+      <img src="../../../assets/logo_no_bg.png" alt="Deutsch Exam" />
+      <div class="fc-brand">Deutsch Exam</div>
+      <div class="fc-tagline">Ton examen commence ici.</div>
+      <div class="fc-badges">
+        <div class="fc-badge"><iconify-icon icon="ic:baseline-apple" width="20"></iconify-icon>App Store</div>
+        <div class="fc-badge"><iconify-icon icon="mdi:google-play" width="18"></iconify-icon>Google Play</div>
+      </div>
+    </div>
+
+    <!-- (finger now inside camera above) -->
+  </div>
+
+  <script>
+    (async function () {
+      const D = window.DE;
+      const { Timeline, Apply, prep, ready } = D;
+
+      await ready(async () => {
+        const tl = new Timeline({ durationMs: 55000, fps: 30 });
+
+      // -------------- helpers --------------
+      const showScr = (sel, at, dur = 400) => {
+        tl.tween(at, dur, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+      };
+      const hideScr = (sel, at, dur = 300) => {
+        tl.tween(at, dur, sel, Apply.opacity, 1, 0, 'number', 'easeIn');
+      };
+      const showCap = (sel, at, dur = 300) => {
+        tl.tween(at, dur, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+      };
+      const hideCap = (sel, at, dur = 300) => {
+        tl.tween(at, dur, sel, Apply.opacity, 1, 0, 'number', 'easeIn');
+      };
+      // tapAt : le curseur ENTRE en scene 600ms avant le tap (glide from bottom-right),
+      // reste visible 800ms, tap avec ripple, puis sort. Pro Apple/Duolingo demo style.
+      const tapAt = (t, x, y) => {
+        // Position finale : centrer le finger de 76px
+        const fx = x - 38, fy = y - 38;
+        // Move-to : glide depuis bottom-right vers la target
+        const startX = fx + 240;
+        const startY = fy + 220;
+        // Position start + fade in @ (t-600)
+        tl.add({ from: t - 700, to: t - 699, target: '#finger',
+          apply: (el) => { el.style.left = startX + 'px'; el.style.top = startY + 'px'; },
+          fromVal: 0, toVal: 0, type: 'number', hold: 'end' });
+        tl.tween(t - 650, 200, '#finger', Apply.opacity, 0, 1, 'number', 'easeOut');
+        // Glide vers target
+        tl.add({ from: t - 600, to: t - 100, target: '#finger',
+          apply: (el, v, eased) => {
+            const nx = startX + (fx - startX) * eased;
+            const ny = startY + (fy - startY) * eased;
+            el.style.left = nx + 'px';
+            el.style.top = ny + 'px';
+          },
+          fromVal: 0, toVal: 1, type: 'number', hold: 'end', ease: 'easeInOut' });
+        // Tap : scale down puis bounce back
+        tl.tween(t, 120, '#finger', Apply.scale, 1, 0.75, 'number', 'easeIn');
+        tl.tween(t + 120, 180, '#finger', Apply.scale, 0.75, 1, 'number', 'bounceOut');
+        // Ripple burst
+        prep('#finger-ripple', { scale: 1, opacity: 0 });
+        tl.tween(t, 500, '#finger-ripple', Apply.scale, 1, 3.2, 'number', 'easeOut');
+        tl.tween(t + 20, 500, '#finger-ripple', Apply.opacity, 0.8, 0, 'number', 'easeOut');
+        // Fade out apres 500ms de visibilite post-tap
+        tl.tween(t + 700, 200, '#finger', Apply.opacity, 1, 0, 'number', 'easeIn');
+      };
+
+      // Camera zoom helpers : push-in sur un point (x, y) du phone screen
+      // Phone est a 460+18 -> 1580 (Y), centre horizontal a canvas 540
+      // Screen inside phone : 260 -> 820 (X), 478 -> 1562 (Y approx)
+      const zoomInOn = (t, x, y, scale = 1.35, dur = 700) => {
+        // Origin conversion : (x, y) in canvas coords -> camera transform-origin (%)
+        const cameraLeft = 260;
+        const cameraTop = 460;
+        const cameraW = 560;
+        const cameraH = 1120;
+        const originX = ((x - cameraLeft) / cameraW) * 100;
+        const originY = ((y - cameraTop) / cameraH) * 100;
+        tl.add({ from: t, to: t + 1, target: '#camera',
+          apply: (el) => { el.style.transformOrigin = `${originX}% ${originY}%`; },
+          fromVal: 0, toVal: 0, type: 'number', hold: 'end' });
+        tl.tween(t, dur, '#camera', Apply.scale, 1, scale, 'number', 'easeOut');
+      };
+      const zoomReset = (t, fromScale = 1.35, dur = 500) => {
+        tl.tween(t, dur, '#camera', Apply.scale, fromScale, 1, 'number', 'easeInOut');
+      };
+      const kenBurns = (t, dur, fromScale = 1.0, toScale = 1.15) => {
+        tl.tween(t, dur, '#camera', Apply.scale, fromScale, toScale, 'number', 'linear');
+      };
+      const pressClass = (sel, t) => {
+        tl.add({ from: t, to: t + 1, target: sel,
+          apply: (el) => el.classList.add('tapped'),
+          fromVal: 0, toVal: 0, type: 'number', hold: 'end' });
+        tl.add({ from: t + 300, to: t + 301, target: sel,
+          apply: (el) => el.classList.remove('tapped'),
+          fromVal: 0, toVal: 0, type: 'number', hold: 'end' });
+      };
+      const addClass = (sel, t, cls) => {
+        tl.add({ from: t, to: t + 1, target: sel,
+          apply: (el) => el.classList.add(cls),
+          fromVal: 0, toVal: 0, type: 'number', hold: 'end' });
+      };
+      const removeClass = (sel, t, cls) => {
+        tl.add({ from: t, to: t + 1, target: sel,
+          apply: (el) => el.classList.remove(cls),
+          fromVal: 0, toVal: 0, type: 'number', hold: 'end' });
+      };
+
+      // Confetti helper (small burst)
+      const confetti = (containerSel, t, count = 22, duration = 1200) => {
+        const container = document.querySelector(containerSel);
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('div');
+          const color = ['#FFCC00','#1CB0F6','#8B5CF6','#58CC02','#F97316'][i % 5];
+          p.style.cssText = `position:absolute; width:8px; height:14px; background:${color}; top:40%; left:${20 + Math.random() * 60}%; opacity:0; border-radius:2px;`;
+          container.appendChild(p);
+          const xEnd = (Math.random() - 0.5) * 500;
+          const yEnd = 400 + Math.random() * 400;
+          const rot = Math.random() * 720 - 360;
+          const sel = `${containerSel} > div:nth-child(${i + 1})`;
+          tl.tween(t + i * 20, 200, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+          tl.tween(t + i * 20, duration, sel, Apply.tx, 0, xEnd, 'number', 'easeOut');
+          tl.tween(t + i * 20, duration, sel, Apply.ty, 0, yEnd, 'number', 'easeIn');
+          tl.tween(t + i * 20, duration, sel, Apply.rotate, 0, rot, 'number', 'linear');
+          tl.tween(t + i * 20 + duration - 300, 300, sel, Apply.opacity, 1, 0, 'number', 'easeIn');
+        }
+      };
+
+      // Prep all screens hidden + finger + camera + willk dialog hidden
+      prep('.screen-content', { opacity: 0 });
+      prep('.caption-slot', { opacity: 0 });
+      prep('#finger', { opacity: 0, scale: 1 });
+      prep('#finger-ripple', { scale: 1, opacity: 0 });
+      prep('#camera', { scale: 1 });
+      prep('#w-dialog', { opacity: 0, scale: 0.9 });
+      prep('#g-sheet', { ty: 1120 });
+      prep('#final-cta', { opacity: 0, ty: 20 });
+      prep('#ios-ripple', { scale: 0 });
+      prep('#ios-boom', { opacity: 0 });
+
+      // Prep all spotlights + annotations hidden + scaled down
+      prep('.spot', { opacity: 0, scale: 1.15 });
+      prep('.anno', { opacity: 0, tx: 0, ty: -8 });
+
+      // Prep zoomables at scale 1
+      prep('.zoomable', { scale: 1 });
+
+      // Helpers pour motion pro
+      const spotIn = (sel, at) => {
+        tl.tween(at, 400, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(at, 500, sel, Apply.scale, 1.15, 1.0, 'number', 'easeOut');
+      };
+      const spotPulse = (sel, at, cycles = 3) => {
+        for (let i = 0; i < cycles; i++) {
+          tl.tween(at + i * 800, 400, sel, Apply.scale, 1.0, 1.05, 'number', 'easeOut');
+          tl.tween(at + i * 800 + 400, 400, sel, Apply.scale, 1.05, 1.0, 'number', 'easeIn');
+        }
+      };
+      const spotOut = (sel, at) => {
+        tl.tween(at, 300, sel, Apply.opacity, 1, 0, 'number', 'easeIn');
+      };
+      const annoIn = (sel, at) => {
+        tl.tween(at, 350, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(at, 350, sel, Apply.ty, -8, 0, 'number', 'easeOut');
+      };
+      const annoOut = (sel, at) => {
+        tl.tween(at, 250, sel, Apply.opacity, 1, 0, 'number', 'easeIn');
+        tl.tween(at, 250, sel, Apply.ty, 0, -8, 'number', 'easeIn');
+      };
+      // Zoom : anime scale du zoomable inner. Utilise le fait que .zoomable est absolute+full
+      const zoomTo = (sel, at, dur, fromScale, toScale) => {
+        tl.tween(at, dur, sel, Apply.scale, fromScale, toScale, 'number', 'easeOut');
+      };
+
+      // ============================================================
+      // TIMELINE  (30fps, 55000ms total)
+      // ============================================================
+
+      // --- SCENE 1 : IOS HOME  (0 - 3500) - push-in cinema sur icone Deutsch Exam ---
+      showCap('#cap-1', 200);
+      showScr('#scr-ios', 0, 400);
+      // pulse on target icon
+      tl.tween(1200, 300, '#scr-ios .ios-app.target .ic', Apply.scale, 1.15, 1.30, 'number', 'easeOut');
+      tl.tween(1500, 400, '#scr-ios .ios-app.target .ic', Apply.scale, 1.30, 1.15, 'number', 'easeIn');
+      // Camera push-in vers l'icone Deutsch Exam (row 6, col 2)
+      zoomInOn(1200, 210, 810, 1.4, 900);
+      tapAt(2200, 210, 810);
+      // ripple + explosion after tap
+      tl.add({ from: 2200, to: 2201, target: '#ios-ripple',
+        apply: (el) => { el.style.left = '280px'; el.style.top = '720px'; },
+        fromVal: 0, toVal: 0, type: 'number', hold: 'end' });
+      tl.tween(2400, 400, '#ios-ripple', Apply.scale, 0, 8, 'number', 'easeOut');
+      tl.tween(2400, 500, '#ios-ripple', Apply.opacity, 1, 0, 'number', 'easeIn');
+      tl.tween(2600, 700, '#ios-boom', Apply.opacity, 0, 0.9, 'number', 'easeOut');
+      zoomReset(3000, 1.4, 400);
+      hideCap('#cap-1', 3200);
+      hideScr('#scr-ios', 3300, 200);
+
+      // --- SCENE 2 : LANGUAGE (3500 - 6000) - zoom sur FR card ---
+      showCap('#cap-2', 3500);
+      showScr('#scr-lang', 3500, 400);
+      zoomInOn(4400, 280, 950, 1.25, 500);
+      // Cards enter with stagger
+      prep('#scr-lang .lang-card:nth-child(1)', { ty: 40, opacity: 0 });
+      prep('#scr-lang .lang-card:nth-child(2)', { ty: 40, opacity: 0 });
+      tl.tween(3800, 400, '#scr-lang .lang-card:nth-child(1)', Apply.ty, 40, 0, 'number', 'easeOut');
+      tl.tween(3800, 400, '#scr-lang .lang-card:nth-child(1)', Apply.opacity, 0, 1, 'number', 'easeOut');
+      tl.tween(3880, 400, '#scr-lang .lang-card:nth-child(2)', Apply.ty, 40, 0, 'number', 'easeOut');
+      tl.tween(3880, 400, '#scr-lang .lang-card:nth-child(2)', Apply.opacity, 0, 1, 'number', 'easeOut');
+      // Tap on FR card (approx camera-local y=880 pour card FR)
+      tapAt(4800, 280, 880);
+      addClass('#lang-fr', 4800, 'selected');
+      zoomReset(5500, 1.25, 400);
+      hideCap('#cap-2', 5700);
+      hideScr('#scr-lang', 5800, 200);
+
+      // --- SCENE 3 : ONBOARDING FORMATS (6000 - 10000) - orbite + Ken Burns ---
+      showCap('#cap-3', 6000);
+      showScr('#scr-onb3', 6000, 400);
+      kenBurns(6000, 3500, 1.0, 1.10);
+      // Center graduation cap : entrance scale + pulse
+      prep('#scr-onb3 .o3-center', { scale: 0 });
+      tl.tween(6300, 500, '#scr-onb3 .o3-center', Apply.scale, 0, 1.1, 'number', 'bounceOut');
+      tl.tween(6800, 200, '#scr-onb3 .o3-center', Apply.scale, 1.1, 1.0, 'number', 'easeOut');
+      // 4 orbit badges stagger from center
+      ['#o3-b1', '#o3-b2', '#o3-b3', '#o3-b4'].forEach((sel, i) => {
+        prep(sel, { scale: 0, opacity: 0 });
+        tl.tween(7000 + i * 150, 400, sel, Apply.scale, 0, 1.1, 'number', 'bounceOut');
+        tl.tween(7000 + i * 150, 300, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+        tl.tween(7400 + i * 150, 200, sel, Apply.scale, 1.1, 1.0, 'number', 'easeOut');
+      });
+      // SUIVANT tap
+      tapAt(9000, 280, 1520);
+      pressClass('#o3-next', 9000);
+      zoomReset(9500, 1.10, 400);
+      hideCap('#cap-3', 9700);
+      hideScr('#scr-onb3', 9800, 200);
+
+      // --- SCENE 4 : 4 MODULES (10000 - 13500) - phones cascade + Ken Burns ---
+      showCap('#cap-4', 10000);
+      showScr('#scr-onb4', 10000, 400);
+      kenBurns(10000, 3000, 1.0, 1.12);
+      ['#scr-onb4 .o4-p.p1', '#scr-onb4 .o4-p.p2', '#scr-onb4 .o4-p.p3'].forEach((sel, i) => {
+        prep(sel, { ty: 120, opacity: 0 });
+        tl.tween(10300 + i * 150, 500, sel, Apply.ty, 120, 0, 'number', 'easeOut');
+        tl.tween(10300 + i * 150, 400, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+      });
+      // Bot mascot flies in
+      prep('#o4-bot', { scale: 0 });
+      tl.tween(11000, 400, '#o4-bot', Apply.scale, 0, 1.15, 'number', 'bounceOut');
+      tl.tween(11400, 200, '#o4-bot', Apply.scale, 1.15, 1.0, 'number', 'easeOut');
+      tapAt(12800, 280, 1520);
+      pressClass('#o4-next', 12800);
+      zoomReset(13000, 1.12, 400);
+      hideCap('#cap-4', 13200);
+      hideScr('#scr-onb4', 13300, 200);
+
+      // --- SCENE 5 : CORRECTIONS (13500 - 16500) - X -> bulb -> check ---
+      showCap('#cap-5', 13500);
+      showScr('#scr-onb5', 13500, 400);
+      kenBurns(13500, 2500, 1.0, 1.10);
+      // Score pop
+      prep('#o5-score', { scale: 0 });
+      tl.tween(13800, 500, '#o5-score', Apply.scale, 0, 1.1, 'number', 'bounceOut');
+      tl.tween(14300, 200, '#o5-score', Apply.scale, 1.1, 1.0, 'number', 'easeOut');
+      // 3 chain steps stagger
+      ['#o5-s1', '#o5-s2', '#o5-s3'].forEach((sel, i) => {
+        prep(sel, { scale: 0 });
+        tl.tween(14500 + i * 300, 400, sel, Apply.scale, 0, 1.15, 'number', 'bounceOut');
+        tl.tween(14900 + i * 300, 200, sel, Apply.scale, 1.15, 1.0, 'number', 'easeOut');
+      });
+      tapAt(15900, 280, 1520);
+      pressClass('#o5-next', 15900);
+      zoomReset(16000, 1.10, 400);
+      hideCap('#cap-5', 16200);
+      hideScr('#scr-onb5', 16300, 200);
+
+      // --- SCENE 6 : BOT IA (16500 - 19500) - chat bubbles + Ken Burns ---
+      showCap('#cap-6', 16500);
+      showScr('#scr-onb6', 16500, 400);
+      kenBurns(16500, 2500, 1.0, 1.10);
+      ['#o6-b1', '#o6-b2', '#o6-b3'].forEach((sel, i) => {
+        prep(sel, { ty: 30, opacity: 0 });
+        tl.tween(16800 + i * 500, 300, sel, Apply.ty, 30, 0, 'number', 'easeOut');
+        tl.tween(16800 + i * 500, 300, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+      });
+      tapAt(18900, 280, 1520);
+      pressClass('#o6-next', 18900);
+      zoomReset(19000, 1.10, 400);
+      hideCap('#cap-6', 19200);
+      hideScr('#scr-onb6', 19300, 200);
+
+      // --- SCENE 7 : LEADERBOARD (19500 - 23000) - podium bounces + zoom out slow ---
+      showCap('#cap-7', 19500);
+      showScr('#scr-onb7', 19500, 400);
+      kenBurns(19500, 3000, 1.12, 1.0);
+      // Podium blocks pop stagger (2, 3, then 1 last with crown)
+      prep('#o7-blk2', { ty: 100, opacity: 0 });
+      prep('#o7-blk3', { ty: 100, opacity: 0 });
+      prep('#o7-blk1', { ty: 100, opacity: 0 });
+      prep('#o7-crown', { scale: 0, opacity: 0 });
+      tl.tween(19900, 400, '#o7-blk2', Apply.ty, 100, 0, 'number', 'bounceOut');
+      tl.tween(19900, 300, '#o7-blk2', Apply.opacity, 0, 1);
+      tl.tween(20100, 400, '#o7-blk3', Apply.ty, 100, 0, 'number', 'bounceOut');
+      tl.tween(20100, 300, '#o7-blk3', Apply.opacity, 0, 1);
+      tl.tween(20400, 500, '#o7-blk1', Apply.ty, 100, 0, 'number', 'bounceOut');
+      tl.tween(20400, 300, '#o7-blk1', Apply.opacity, 0, 1);
+      tl.tween(21000, 400, '#o7-crown', Apply.scale, 0, 1.2, 'number', 'bounceOut');
+      tl.tween(21000, 300, '#o7-crown', Apply.opacity, 0, 1);
+      tl.tween(21400, 200, '#o7-crown', Apply.scale, 1.2, 1.0, 'number', 'easeOut');
+      // Confetti
+      confetti('#o7-confetti', 21200, 24, 1500);
+      tapAt(22400, 280, 1520);
+      pressClass('#o7-next', 22400);
+      hideCap('#cap-7', 22700);
+      hideScr('#scr-onb7', 22800, 200);
+
+      // --- SCENE 8 : AUTH WELCOME (23000 - 27000) ---
+      showCap('#cap-8', 23000);
+      showScr('#scr-auth', 23000, 400);
+      // Logo/title stagger via prep
+      prep('#scr-auth .auth-logo-row', { ty: 20, opacity: 0 });
+      prep('#scr-auth .auth-title', { ty: 20, opacity: 0 });
+      prep('#scr-auth .auth-sub', { ty: 20, opacity: 0 });
+      prep('#scr-auth .auth-btn.google', { ty: 30, opacity: 0 });
+      prep('#scr-auth .auth-btn.apple', { ty: 30, opacity: 0 });
+      prep('#scr-auth .auth-legal', { opacity: 0 });
+      tl.tween(23200, 400, '#scr-auth .auth-logo-row', Apply.ty, 20, 0);
+      tl.tween(23200, 400, '#scr-auth .auth-logo-row', Apply.opacity, 0, 1);
+      tl.tween(23400, 400, '#scr-auth .auth-title', Apply.ty, 20, 0);
+      tl.tween(23400, 400, '#scr-auth .auth-title', Apply.opacity, 0, 1);
+      tl.tween(23600, 300, '#scr-auth .auth-sub', Apply.ty, 20, 0);
+      tl.tween(23600, 300, '#scr-auth .auth-sub', Apply.opacity, 0, 1);
+      tl.tween(23800, 400, '#scr-auth .auth-btn.google', Apply.ty, 30, 0);
+      tl.tween(23800, 400, '#scr-auth .auth-btn.google', Apply.opacity, 0, 1);
+      tl.tween(23960, 400, '#scr-auth .auth-btn.apple', Apply.ty, 30, 0);
+      tl.tween(23960, 400, '#scr-auth .auth-btn.apple', Apply.opacity, 0, 1);
+      tl.tween(24200, 400, '#scr-auth .auth-legal', Apply.opacity, 0, 1);
+      // Camera push-in sur bouton Google (approx camera-local y=970 pour bouton Google)
+      zoomInOn(24800, 280, 970, 1.3, 800);
+      // Tap Google
+      tapAt(25800, 280, 970);
+      pressClass('#auth-google', 25800);
+      zoomReset(26400, 1.3, 400);
+      hideCap('#cap-8', 26600);
+      hideScr('#scr-auth', 26700, 200);
+
+      // --- SCENE 9 : GOOGLE PICKER (27000 - 31500) ---
+      showCap('#cap-9', 27000);
+      showScr('#scr-google', 27000, 200);
+      tl.tween(27200, 500, '#g-sheet', Apply.ty, 1120, 0, 'number', 'easeOut');
+      // Hover + tap first account
+      addClass('#g-acct-1', 29200, 'hover');
+      tapAt(29400, 280, 1600);
+      hideCap('#cap-9', 31200);
+      hideScr('#scr-google', 31300, 200);
+
+      // --- SCENE 10 : WILLKOMMEN (31500 - 35500) - camera push-in sur dialog ---
+      showCap('#cap-10', 31500);
+      showScr('#scr-willk', 31500, 400);
+      zoomInOn(32000, 540, 950, 1.2, 800);
+      tl.tween(31900, 400, '#w-dialog', Apply.opacity, 0, 1, 'number', 'easeOut');
+      tl.tween(31900, 500, '#w-dialog', Apply.scale, 0.9, 1.05, 'number', 'easeOut');
+      tl.tween(32400, 200, '#w-dialog', Apply.scale, 1.05, 1.0, 'number', 'easeOut');
+      confetti('#w-confetti', 32100, 26, 1400);
+      // Emoji bounce
+      tl.tween(32500, 300, '#scr-willk .w-emoji', Apply.scale, 1, 1.3, 'number', 'easeOut');
+      tl.tween(32800, 300, '#scr-willk .w-emoji', Apply.scale, 1.3, 1.0, 'number', 'easeIn');
+      // Tap CTA
+      tapAt(34600, 540, 1050);
+      pressClass('#w-cta', 34600);
+      zoomReset(35100, 1.2, 400);
+      hideCap('#cap-10', 35200);
+      hideScr('#scr-willk', 35300, 200);
+
+      // --- SCENE 11 : HOME (35500 - 40000) - stagger cards ---
+      showCap('#cap-11', 35500);
+      showScr('#scr-home', 35500, 400);
+      // Stagger entrance des elements home
+      ['#h-greeting', '#h-credit-card', '#h-rank-card', '#h-nudge-card', '#h-goals', '#h-mods'].forEach((sel, i) => {
+        prep(sel, { ty: 30, opacity: 0 });
+        tl.tween(35900 + i * 150, 400, sel, Apply.ty, 30, 0, 'number', 'easeOut');
+        tl.tween(35900 + i * 150, 400, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+      });
+      // Fire flame pulse continue
+      tl.tween(36500, 400, '#scr-home .h-fire', Apply.scale, 1.0, 1.15, 'number', 'easeOut');
+      tl.tween(36900, 400, '#scr-home .h-fire', Apply.scale, 1.15, 1.0, 'number', 'easeIn');
+      // Camera zoom sur "320 credits IA" card
+      zoomInOn(36800, 540, 780, 1.35, 700);
+      zoomReset(38300, 1.35, 500);
+      // Push-in sur bouton EXAMEN nav bottom
+      zoomInOn(38700, 380, 1490, 1.4, 500);
+      // Tap on EXAMEN tab
+      tapAt(39200, 380, 1490);
+      pressClass('#h-tab-examen', 39200);
+      zoomReset(39600, 1.4, 300);
+      hideCap('#cap-11', 39700);
+      hideScr('#scr-home', 39800, 300);
+
+      // --- SCENE 12 : EXAMEN LIST (40000 - 44000) - chips + cards stagger ---
+      showCap('#cap-12', 40000);
+      showScr('#scr-examen', 40000, 400);
+      addClass('#chip-tout', 40000, 'active-yellow');
+      // Chip row stagger from top
+      ['#scr-examen .e-chip:nth-child(1)', '#scr-examen .e-chip:nth-child(2)', '#scr-examen .e-chip:nth-child(3)', '#scr-examen .e-chip:nth-child(4)'].forEach((sel, i) => {
+        prep(sel, { tx: -30, opacity: 0 });
+        tl.tween(40300 + i * 80, 300, sel, Apply.tx, -30, 0, 'number', 'easeOut');
+        tl.tween(40300 + i * 80, 300, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+      });
+      // Cards stagger
+      ['#e-card-1', '#e-card-2'].forEach((sel, i) => {
+        prep(sel, { ty: 40, opacity: 0 });
+        tl.tween(40700 + i * 200, 400, sel, Apply.ty, 40, 0, 'number', 'easeOut');
+        tl.tween(40700 + i * 200, 400, sel, Apply.opacity, 0, 1, 'number', 'easeOut');
+      });
+      // Camera push-in sur chip Lesen
+      zoomInOn(41300, 490, 660, 1.5, 500);
+      // Tap Lesen chip - color swap
+      tapAt(41800, 490, 660);
+      removeClass('#chip-tout', 41800, 'active-yellow');
+      addClass('#chip-lesen', 41800, 'active-lesen');
+      zoomReset(42300, 1.5, 400);
+      // Push-in sur bouton COMMENCER de la 1ere card
+      zoomInOn(42500, 540, 1010, 1.35, 400);
+      tapAt(43000, 540, 1010);
+      pressClass('#e-btn-1', 43000);
+      zoomReset(43500, 1.35, 300);
+      hideCap('#cap-12', 43700);
+      hideScr('#scr-examen', 43800, 300);
+
+      // --- SCENE 13 : EPREUVE DETAIL (44000 - 48500) - card + metrics count-up ---
+      showCap('#cap-13', 44000);
+      showScr('#scr-epreuve', 44000, 400);
+      // Header card entrance
+      prep('#ep-card', { ty: 30, opacity: 0, scale: 0.95 });
+      tl.tween(44300, 500, '#ep-card', Apply.ty, 30, 0, 'number', 'easeOut');
+      tl.tween(44300, 500, '#ep-card', Apply.opacity, 0, 1);
+      tl.tween(44300, 500, '#ep-card', Apply.scale, 0.95, 1.0, 'number', 'easeOut');
+      // Metrics count-up
+      const countUp = (sel, at, from, to, dur = 800) => {
+        tl.add({ from: at, to: at + dur, target: sel,
+          apply: (el, v, eased) => { el.textContent = Math.round(from + (to - from) * eased); },
+          fromVal: 0, toVal: 1, type: 'number', hold: 'end', ease: 'easeOut' });
+      };
+      countUp('#ep-m-min', 44700, 0, 70, 900);
+      countUp('#ep-m-pts', 44800, 0, 20, 800);
+      countUp('#ep-m-teile', 44900, 0, 3, 500);
+      // Nudge card + items stagger
+      prep('#ep-nudge', { ty: 20, opacity: 0 });
+      tl.tween(45700, 400, '#ep-nudge', Apply.ty, 20, 0, 'number', 'easeOut');
+      tl.tween(45700, 400, '#ep-nudge', Apply.opacity, 0, 1);
+      ['#ep-item-1', '#ep-item-2'].forEach((sel, i) => {
+        prep(sel, { ty: 20, opacity: 0 });
+        tl.tween(46000 + i * 150, 400, sel, Apply.ty, 20, 0, 'number', 'easeOut');
+        tl.tween(46000 + i * 150, 400, sel, Apply.opacity, 0, 1);
+      });
+      // Camera zoom sur les metrics 70/20/3
+      zoomInOn(44800, 540, 900, 1.35, 700);
+      zoomReset(46200, 1.35, 500);
+      // Push-in sur bouton COMMENCER bottom
+      zoomInOn(46800, 540, 1520, 1.4, 700);
+      // CTA shake (invite au tap)
+      tl.tween(47000, 100, '#ep-cta', Apply.tx, 0, -8, 'number', 'easeOut');
+      tl.tween(47100, 100, '#ep-cta', Apply.tx, -8, 8, 'number', 'easeOut');
+      tl.tween(47200, 100, '#ep-cta', Apply.tx, 8, -6, 'number', 'easeOut');
+      tl.tween(47300, 100, '#ep-cta', Apply.tx, -6, 0, 'number', 'easeOut');
+      // Tap COMMENCER
+      tapAt(47800, 540, 1520);
+      pressClass('#ep-cta', 47800);
+      zoomReset(48200, 1.4, 300);
+      hideCap('#cap-13', 48300);
+      hideScr('#scr-epreuve', 48400, 300);
+
+      // --- SCENE 14 : EXERCISE PRACTICE (48500 - 55000) - timer + question + answer ---
+      showCap('#cap-14', 48500);
+      showScr('#scr-exo', 48500, 400);
+      // Teil pill + sections + title + question stagger
+      prep('#exo-teil', { scale: 0 });
+      tl.tween(48800, 400, '#exo-teil', Apply.scale, 0, 1.1, 'number', 'bounceOut');
+      tl.tween(49200, 200, '#exo-teil', Apply.scale, 1.1, 1.0, 'number', 'easeOut');
+      prep('#exo-sections', { ty: 15, opacity: 0 });
+      tl.tween(49000, 300, '#exo-sections', Apply.ty, 15, 0);
+      tl.tween(49000, 300, '#exo-sections', Apply.opacity, 0, 1);
+      prep('#exo-title', { ty: 15, opacity: 0 });
+      tl.tween(49200, 300, '#exo-title', Apply.ty, 15, 0);
+      tl.tween(49200, 300, '#exo-title', Apply.opacity, 0, 1);
+      // Timer countdown 34:53 -> 34:47
+      const timerVals = ['34:53','34:52','34:51','34:50','34:49','34:48','34:47'];
+      timerVals.forEach((v, i) => {
+        tl.add({ from: 49500 + i * 700, to: 49501 + i * 700, target: '#exo-time',
+          apply: (el) => { el.textContent = v; },
+          fromVal: 0, toVal: 0, type: 'number', hold: 'end' });
+      });
+      // Question box highlight
+      prep('#exo-question', { scale: 0.9, opacity: 0 });
+      tl.tween(50500, 400, '#exo-question', Apply.scale, 0.9, 1.0, 'number', 'bounceOut');
+      tl.tween(50500, 300, '#exo-question', Apply.opacity, 0, 1);
+      // Options entrance
+      ['#opt-1', '#opt-2'].forEach((sel, i) => {
+        prep(sel, { ty: 20, opacity: 0 });
+        tl.tween(50900 + i * 150, 300, sel, Apply.ty, 20, 0);
+        tl.tween(50900 + i * 150, 300, sel, Apply.opacity, 0, 1);
+      });
+      // Push-in sur la question puis sur la 1ere option
+      zoomInOn(50400, 540, 990, 1.35, 700);
+      zoomReset(51300, 1.35, 400);
+      zoomInOn(51400, 540, 1200, 1.35, 500);
+      // Tap opt-1 -> add selected class + insert check icon
+      tapAt(51900, 540, 1200);
+      tl.add({ from: 52000, to: 52001, target: '#opt-1',
+        apply: (el) => {
+          el.classList.add('selected');
+          const radio = el.querySelector('.exo-radio');
+          if (radio && !radio.querySelector('iconify-icon')) {
+            radio.innerHTML = '<iconify-icon icon="lucide:check" width="14"></iconify-icon>';
+          }
+        },
+        fromVal: 0, toVal: 0, type: 'number', hold: 'end' });
+      // Reveal final CTA + zoom-out reveal (recul cinema)
+      zoomReset(53000, 1.35, 700);
+      // Zoom-out further pour effet "pull-back" avant CTA
+      tl.tween(53500, 1000, '#camera', Apply.scale, 1.0, 0.85, 'number', 'easeInOut');
+      hideCap('#cap-14', 53500);
+      tl.tween(53500, 700, '#final-cta', Apply.opacity, 0, 1, 'number', 'easeOut');
+      tl.tween(53500, 700, '#final-cta', Apply.ty, 20, 0, 'number', 'easeOut');
+
+        return tl;
+      });
+    })();
+  </script>
+</body>
+</html>

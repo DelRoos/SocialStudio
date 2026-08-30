@@ -1,0 +1,2211 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SocialStudio — Design System v0.1</title>
+  <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  <style>
+    /* ============================================================
+       SocialStudio Design System v0.1
+       Tokens + 30+ composants + 4 templates (single-page showcase)
+       Style : Studio noir dense (Rive / DaVinci / Descript vibe)
+       ============================================================ */
+
+    /* ----------------------------- TOKENS ----------------------------- */
+    :root {
+      /* Colors — base neutre chaud + accents cyan/orange */
+      --c-bg-base:        #0A0A0B;
+      --c-bg-elevated:    #141416;
+      --c-bg-input:       #1A1A1D;
+      --c-bg-hover:       #1E1E22;
+      --c-bg-active:      #24242A;
+      --c-border-subtle:  #26262B;
+      --c-border-strong:  #3A3A42;
+      --c-border-focus:   var(--c-accent-cyan);
+      --c-text-primary:   #F5F5F7;
+      --c-text-secondary: #A0A0A8;
+      --c-text-muted:     #6B6B75;
+      --c-text-inverse:   #0A0A0B;
+
+      --c-accent-cyan:        #00D9FF;
+      --c-accent-cyan-hover:  #00BADD;
+      --c-accent-cyan-dim:    rgba(0, 217, 255, 0.15);
+      --c-accent-orange:      #FF6B35;
+      --c-accent-orange-hover:#E85A2A;
+      --c-accent-orange-dim:  rgba(255, 107, 53, 0.15);
+
+      --c-success:  #34D399;
+      --c-success-dim: rgba(52, 211, 153, 0.15);
+      --c-warning:  #FBBF24;
+      --c-warning-dim: rgba(251, 191, 36, 0.15);
+      --c-danger:   #F87171;
+      --c-danger-dim: rgba(248, 113, 113, 0.15);
+      --c-info:     #60A5FA;
+      --c-info-dim: rgba(96, 165, 250, 0.15);
+
+      /* Typography */
+      --font-family: 'Inter var', 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono:   'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+      /* Spacing (base 4) */
+      --sp-0: 0;    --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;
+      --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+      --sp-10:40px; --sp-12:48px; --sp-16:64px; --sp-20:80px;
+
+      /* Radius */
+      --r-xs: 4px;  --r-sm: 6px;  --r-md: 8px;  --r-lg: 12px;
+      --r-xl: 16px; --r-2xl:20px; --r-full: 9999px;
+
+      /* Shadows (dark-mode friendly) */
+      --sh-xs: 0 1px 2px rgba(0,0,0,0.4);
+      --sh-sm: 0 2px 6px rgba(0,0,0,0.4);
+      --sh-md: 0 4px 14px rgba(0,0,0,0.45);
+      --sh-lg: 0 8px 26px rgba(0,0,0,0.55);
+      --sh-xl: 0 20px 60px rgba(0,0,0,0.65);
+      --sh-glow-cyan: 0 0 0 2px rgba(0, 217, 255, 0.25), 0 0 22px rgba(0, 217, 255, 0.4);
+      --sh-glow-orange: 0 0 0 2px rgba(255, 107, 53, 0.25), 0 0 22px rgba(255, 107, 53, 0.4);
+      --sh-inset: inset 0 1px 0 rgba(255,255,255,0.04);
+
+      /* Motion */
+      --dur-fast: 120ms;
+      --dur-normal: 200ms;
+      --dur-slow: 400ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Z-index scale */
+      --z-base: 0;
+      --z-sticky: 100;
+      --z-dropdown: 200;
+      --z-modal-backdrop: 500;
+      --z-modal: 501;
+      --z-popover: 600;
+      --z-toast: 700;
+      --z-tooltip: 800;
+    }
+
+    /* Light theme override (optional toggle) */
+    [data-theme="light"] {
+      --c-bg-base:        #FAFAFA;
+      --c-bg-elevated:    #FFFFFF;
+      --c-bg-input:       #F5F5F5;
+      --c-bg-hover:       #F0F0F0;
+      --c-bg-active:      #E8E8E8;
+      --c-border-subtle:  #E5E5E5;
+      --c-border-strong:  #D0D0D0;
+      --c-text-primary:   #0A0A0B;
+      --c-text-secondary: #4A4A50;
+      --c-text-muted:     #8A8A90;
+      --c-text-inverse:   #FFFFFF;
+    }
+
+    /* ----------------------------- BASE ----------------------------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-family: var(--font-family); font-feature-settings: 'cv11', 'ss01', 'ss03'; }
+    @supports (font-variation-settings: normal) {
+      html { font-family: 'Inter var', system-ui, sans-serif; }
+    }
+    body {
+      margin: 0;
+      background: var(--c-bg-base);
+      color: var(--c-text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--c-border-strong); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--c-text-muted); }
+    iconify-icon { display: inline-block; vertical-align: -0.15em; }
+
+    /* ----------------------------- APP SHELL (showcase) ----------------------------- */
+    .ss-app {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    .ss-nav {
+      position: sticky; top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: #08080A;
+      border-right: 1px solid var(--c-border-subtle);
+      padding: var(--sp-5) var(--sp-4);
+    }
+    .ss-nav-brand {
+      display: flex; align-items: center; gap: var(--sp-2);
+      padding-bottom: var(--sp-5);
+      margin-bottom: var(--sp-4);
+      border-bottom: 1px solid var(--c-border-subtle);
+    }
+    .ss-nav-brand-logo {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--c-accent-cyan), var(--c-accent-orange));
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--c-bg-base); font-weight: 800;
+    }
+    .ss-nav-brand-text {
+      font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+    }
+    .ss-nav-brand-badge {
+      margin-left: auto;
+      font-size: 10px; color: var(--c-text-muted);
+      background: var(--c-bg-input);
+      padding: 2px 6px; border-radius: var(--r-sm);
+      font-family: var(--font-mono);
+    }
+    .ss-nav-section { margin-bottom: var(--sp-5); }
+    .ss-nav-title {
+      font-size: 11px; font-weight: 700;
+      color: var(--c-text-muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      margin-bottom: var(--sp-2);
+      padding: 0 var(--sp-2);
+    }
+    .ss-nav-link {
+      display: flex; align-items: center; gap: var(--sp-2);
+      padding: 6px var(--sp-2);
+      border-radius: var(--r-sm);
+      color: var(--c-text-secondary);
+      text-decoration: none;
+      font-size: 13px; font-weight: 500;
+      transition: background var(--dur-fast), color var(--dur-fast);
+    }
+    .ss-nav-link:hover { background: var(--c-bg-hover); color: var(--c-text-primary); }
+    .ss-nav-link.active { background: var(--c-accent-cyan-dim); color: var(--c-accent-cyan); }
+    .ss-nav-link iconify-icon { font-size: 15px; }
+
+    .ss-main {
+      padding: var(--sp-6) var(--sp-8) var(--sp-16);
+      max-width: 1200px;
+      width: 100%;
+    }
+    .ss-main-header {
+      padding-bottom: var(--sp-6);
+      margin-bottom: var(--sp-6);
+      border-bottom: 1px solid var(--c-border-subtle);
+    }
+    .ss-main-header h1 {
+      margin: 0 0 var(--sp-2); font-size: 32px; font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .ss-main-header p {
+      margin: 0; color: var(--c-text-secondary); font-size: 15px;
+    }
+    .ss-theme-toggle {
+      position: fixed; top: var(--sp-4); right: var(--sp-4);
+      z-index: var(--z-sticky);
+    }
+
+    /* ----------------------------- SECTIONS ----------------------------- */
+    .ss-section {
+      margin-bottom: var(--sp-12);
+      scroll-margin-top: var(--sp-6);
+    }
+    .ss-section-title {
+      font-size: 22px; font-weight: 700;
+      margin: 0 0 var(--sp-2); letter-spacing: -0.01em;
+    }
+    .ss-section-desc {
+      color: var(--c-text-secondary); font-size: 14px;
+      margin: 0 0 var(--sp-6);
+    }
+    .ss-subsection {
+      margin-bottom: var(--sp-8);
+    }
+    .ss-subsection-title {
+      font-size: 15px; font-weight: 700;
+      margin: 0 0 var(--sp-1);
+      display: flex; align-items: center; gap: var(--sp-2);
+    }
+    .ss-subsection-title .ss-badge {
+      font-size: 10px; text-transform: uppercase;
+    }
+    .ss-subsection-desc {
+      color: var(--c-text-muted); font-size: 12px;
+      margin: 0 0 var(--sp-3); font-family: var(--font-mono);
+    }
+    .ss-demo {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-lg);
+      padding: var(--sp-6);
+      display: flex; flex-wrap: wrap; gap: var(--sp-3);
+      align-items: center;
+      min-height: 88px;
+    }
+    .ss-demo.stacked { flex-direction: column; align-items: flex-start; }
+    .ss-demo.narrow { max-width: 480px; }
+    .ss-demo.tall { min-height: 300px; }
+    .ss-demo.flow { display: block; }
+
+    /* ----------------------------- TOKENS SHOWCASE ----------------------------- */
+    .swatch-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: var(--sp-3);
+    }
+    .swatch {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-md);
+      overflow: hidden;
+    }
+    .swatch-color {
+      height: 60px; display: block;
+    }
+    .swatch-info {
+      padding: var(--sp-2) var(--sp-3);
+      font-family: var(--font-mono); font-size: 11px;
+    }
+    .swatch-name { color: var(--c-text-primary); font-weight: 600; }
+    .swatch-value { color: var(--c-text-muted); }
+
+    .type-scale-row {
+      display: flex; align-items: baseline;
+      padding: var(--sp-3) var(--sp-4);
+      border-bottom: 1px solid var(--c-border-subtle);
+    }
+    .type-scale-row:last-child { border-bottom: none; }
+    .type-scale-label {
+      width: 90px; color: var(--c-text-muted);
+      font-family: var(--font-mono); font-size: 11px;
+    }
+    .type-scale-preview { flex: 1; }
+
+    .spacing-grid { display: flex; align-items: flex-end; gap: var(--sp-4); }
+    .spacing-block {
+      background: var(--c-accent-cyan-dim);
+      border: 1px solid var(--c-accent-cyan);
+    }
+    .spacing-label {
+      text-align: center; margin-top: var(--sp-2);
+      color: var(--c-text-muted); font-family: var(--font-mono); font-size: 11px;
+    }
+
+    .radius-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: var(--sp-4);
+    }
+    .radius-tile {
+      aspect-ratio: 1;
+      background: var(--c-accent-cyan-dim);
+      border: 1px solid var(--c-accent-cyan);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 12px; color: var(--c-accent-cyan);
+      font-weight: 700;
+    }
+
+    /* ============================================================
+       COMPOSANTS
+       ============================================================ */
+
+    /* ---- Button ---- */
+    .ss-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: var(--sp-2);
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: var(--r-md);
+      background: transparent;
+      color: var(--c-text-primary);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      letter-spacing: -0.005em;
+      cursor: pointer;
+      transition: background var(--dur-fast), border-color var(--dur-fast),
+                  transform var(--dur-fast), box-shadow var(--dur-fast);
+      user-select: none;
+      white-space: nowrap;
+    }
+    .ss-btn:focus-visible {
+      outline: none;
+      box-shadow: var(--sh-glow-cyan);
+    }
+    .ss-btn[disabled] {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .ss-btn iconify-icon { font-size: 15px; }
+
+    .ss-btn-primary {
+      background: var(--c-accent-cyan);
+      color: var(--c-bg-base);
+      border-color: var(--c-accent-cyan);
+    }
+    .ss-btn-primary:hover:not([disabled]) {
+      background: var(--c-accent-cyan-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--sh-md);
+    }
+    .ss-btn-primary:active:not([disabled]) { transform: translateY(0); }
+
+    .ss-btn-secondary {
+      background: var(--c-bg-input);
+      color: var(--c-text-primary);
+      border-color: var(--c-border-strong);
+    }
+    .ss-btn-secondary:hover:not([disabled]) {
+      background: var(--c-bg-hover);
+      border-color: var(--c-text-muted);
+    }
+
+    .ss-btn-ghost {
+      background: transparent;
+      color: var(--c-text-secondary);
+    }
+    .ss-btn-ghost:hover:not([disabled]) {
+      background: var(--c-bg-hover);
+      color: var(--c-text-primary);
+    }
+
+    .ss-btn-danger {
+      background: var(--c-danger-dim);
+      color: var(--c-danger);
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+    .ss-btn-danger:hover:not([disabled]) {
+      background: var(--c-danger);
+      color: var(--c-bg-base);
+    }
+
+    .ss-btn-sm { padding: 5px 10px; font-size: 12px; border-radius: var(--r-sm); }
+    .ss-btn-lg { padding: 11px 18px; font-size: 14px; }
+
+    /* ---- IconButton ---- */
+    .ss-icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--r-sm);
+      color: var(--c-text-secondary);
+      cursor: pointer;
+      transition: all var(--dur-fast);
+    }
+    .ss-icon-btn:hover {
+      background: var(--c-bg-hover);
+      color: var(--c-text-primary);
+    }
+    .ss-icon-btn iconify-icon { font-size: 16px; }
+    .ss-icon-btn.solid { background: var(--c-bg-input); border-color: var(--c-border-strong); }
+    .ss-icon-btn.lg { width: 40px; height: 40px; }
+    .ss-icon-btn.lg iconify-icon { font-size: 20px; }
+
+    /* ---- Segmented control ---- */
+    .ss-segmented {
+      display: inline-flex;
+      background: var(--c-bg-input);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-md);
+      padding: 3px;
+    }
+    .ss-segmented button {
+      background: transparent;
+      border: none;
+      padding: 5px 12px;
+      color: var(--c-text-secondary);
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: all var(--dur-fast);
+    }
+    .ss-segmented button:hover { color: var(--c-text-primary); }
+    .ss-segmented button.active {
+      background: var(--c-bg-elevated);
+      color: var(--c-text-primary);
+      box-shadow: var(--sh-xs), var(--sh-inset);
+    }
+
+    /* ---- Toggle / Switch ---- */
+    .ss-switch {
+      position: relative;
+      display: inline-flex;
+      width: 36px; height: 20px;
+      background: var(--c-bg-input);
+      border-radius: var(--r-full);
+      cursor: pointer;
+      transition: background var(--dur-fast);
+      border: 1px solid var(--c-border-subtle);
+    }
+    .ss-switch::after {
+      content: '';
+      position: absolute; top: 2px; left: 2px;
+      width: 14px; height: 14px;
+      background: var(--c-text-secondary);
+      border-radius: 50%;
+      transition: transform var(--dur-normal) var(--ease-bounce), background var(--dur-fast);
+    }
+    .ss-switch.on { background: var(--c-accent-cyan); border-color: var(--c-accent-cyan); }
+    .ss-switch.on::after { transform: translateX(16px); background: var(--c-bg-base); }
+
+    /* ---- Checkbox / Radio ---- */
+    .ss-check-label { display: inline-flex; align-items: center; gap: var(--sp-2); cursor: pointer; user-select: none; }
+    .ss-checkbox {
+      width: 16px; height: 16px;
+      background: var(--c-bg-input);
+      border: 1.5px solid var(--c-border-strong);
+      border-radius: var(--r-xs);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all var(--dur-fast);
+      color: transparent;
+    }
+    .ss-checkbox iconify-icon { font-size: 11px; }
+    .ss-check-label:hover .ss-checkbox { border-color: var(--c-text-muted); }
+    .ss-checkbox.checked {
+      background: var(--c-accent-cyan);
+      border-color: var(--c-accent-cyan);
+      color: var(--c-bg-base);
+    }
+    .ss-radio {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--c-bg-input);
+      border: 1.5px solid var(--c-border-strong);
+      transition: all var(--dur-fast);
+      position: relative;
+    }
+    .ss-radio.checked {
+      border-color: var(--c-accent-cyan);
+    }
+    .ss-radio.checked::after {
+      content: ''; position: absolute; inset: 3px;
+      background: var(--c-accent-cyan); border-radius: 50%;
+    }
+
+    /* ---- TextInput / TextArea ---- */
+    .ss-input {
+      display: block;
+      width: 100%;
+      background: var(--c-bg-input);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-md);
+      padding: 9px 12px;
+      color: var(--c-text-primary);
+      font-family: inherit; font-size: 13px;
+      transition: border-color var(--dur-fast), background var(--dur-fast), box-shadow var(--dur-fast);
+    }
+    .ss-input::placeholder { color: var(--c-text-muted); }
+    .ss-input:hover { border-color: var(--c-border-strong); }
+    .ss-input:focus {
+      outline: none;
+      border-color: var(--c-accent-cyan);
+      background: var(--c-bg-elevated);
+      box-shadow: var(--sh-glow-cyan);
+    }
+    .ss-input-group {
+      display: flex; align-items: center;
+      background: var(--c-bg-input);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-md);
+      padding: 0 10px;
+      transition: border-color var(--dur-fast);
+    }
+    .ss-input-group:focus-within {
+      border-color: var(--c-accent-cyan);
+      box-shadow: var(--sh-glow-cyan);
+    }
+    .ss-input-group iconify-icon { color: var(--c-text-muted); font-size: 15px; margin-right: 8px; }
+    .ss-input-group input {
+      flex: 1;
+      background: transparent; border: none;
+      color: inherit; font-family: inherit; font-size: 13px;
+      padding: 9px 0;
+    }
+    .ss-input-group input:focus { outline: none; }
+    .ss-input-group kbd {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-sm);
+      padding: 2px 6px;
+      font-family: var(--font-mono); font-size: 10px;
+      color: var(--c-text-muted);
+      margin-left: 8px;
+    }
+    .ss-label {
+      display: block;
+      font-size: 12px; font-weight: 600;
+      color: var(--c-text-primary);
+      margin-bottom: 6px;
+    }
+    .ss-label .ss-optional { color: var(--c-text-muted); font-weight: 400; margin-left: 6px; }
+    .ss-hint {
+      font-size: 12px; color: var(--c-text-muted);
+      margin-top: 6px;
+    }
+
+    /* ---- Select (native styled) ---- */
+    .ss-select {
+      appearance: none;
+      background: var(--c-bg-input) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A0A0A8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>") no-repeat right 10px center;
+      background-size: 12px;
+      padding-right: 32px;
+    }
+
+    /* ---- Slider ---- */
+    .ss-slider {
+      -webkit-appearance: none; appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--c-bg-input);
+      border-radius: var(--r-full);
+      outline: none;
+    }
+    .ss-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px; height: 16px;
+      background: var(--c-accent-cyan);
+      border: 2px solid var(--c-bg-base);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: var(--sh-sm);
+    }
+    .ss-slider::-moz-range-thumb {
+      width: 16px; height: 16px;
+      background: var(--c-accent-cyan);
+      border: 2px solid var(--c-bg-base);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* ---- Card ---- */
+    .ss-card {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-lg);
+      padding: var(--sp-5);
+      transition: border-color var(--dur-fast), transform var(--dur-fast);
+    }
+    .ss-card.hoverable:hover {
+      border-color: var(--c-border-strong);
+      transform: translateY(-2px);
+      box-shadow: var(--sh-md);
+    }
+    .ss-card-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-bottom: var(--sp-3);
+    }
+    .ss-card-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .ss-card-subtitle { margin: 2px 0 0; font-size: 12px; color: var(--c-text-secondary); }
+    .ss-card-body { color: var(--c-text-secondary); font-size: 13px; line-height: 1.55; }
+    .ss-card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: var(--sp-4); padding-top: var(--sp-3);
+      border-top: 1px solid var(--c-border-subtle);
+    }
+
+    /* ---- Badge ---- */
+    .ss-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--r-full);
+      font-size: 11px; font-weight: 700;
+      background: var(--c-bg-input);
+      color: var(--c-text-secondary);
+      border: 1px solid var(--c-border-subtle);
+      line-height: 1.4;
+    }
+    .ss-badge.cyan { background: var(--c-accent-cyan-dim); color: var(--c-accent-cyan); border-color: rgba(0,217,255,0.3); }
+    .ss-badge.orange { background: var(--c-accent-orange-dim); color: var(--c-accent-orange); border-color: rgba(255,107,53,0.3); }
+    .ss-badge.success { background: var(--c-success-dim); color: var(--c-success); border-color: rgba(52,211,153,0.3); }
+    .ss-badge.warning { background: var(--c-warning-dim); color: var(--c-warning); border-color: rgba(251,191,36,0.3); }
+    .ss-badge.danger { background: var(--c-danger-dim); color: var(--c-danger); border-color: rgba(248,113,113,0.3); }
+    .ss-badge.info { background: var(--c-info-dim); color: var(--c-info); border-color: rgba(96,165,250,0.3); }
+
+    /* ---- Status pill (dot + label) ---- */
+    .ss-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 500;
+      color: var(--c-text-secondary);
+    }
+    .ss-status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--c-text-muted);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.02);
+    }
+    .ss-status.running .ss-status-dot { background: var(--c-info); animation: pulse 1.5s ease-in-out infinite; }
+    .ss-status.success .ss-status-dot { background: var(--c-success); }
+    .ss-status.error .ss-status-dot { background: var(--c-danger); }
+    .ss-status.warning .ss-status-dot { background: var(--c-warning); }
+    .ss-status.pending .ss-status-dot { background: var(--c-text-muted); }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--c-info); opacity: 1; }
+      50% { box-shadow: 0 0 0 6px transparent; opacity: 0.7; }
+    }
+
+    /* ---- Avatar ---- */
+    .ss-avatar {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--c-accent-cyan), var(--c-accent-orange));
+      color: var(--c-bg-base);
+      font-weight: 700; font-size: 13px;
+      border-radius: 50%;
+      border: 2px solid var(--c-bg-elevated);
+    }
+    .ss-avatar.lg { width: 44px; height: 44px; font-size: 15px; }
+    .ss-avatar.sm { width: 24px; height: 24px; font-size: 10px; }
+    .ss-avatar-group { display: inline-flex; }
+    .ss-avatar-group .ss-avatar + .ss-avatar { margin-left: -8px; }
+
+    /* ---- Tag ---- */
+    .ss-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px 3px 10px;
+      background: var(--c-bg-input);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-sm);
+      font-size: 11px; color: var(--c-text-secondary);
+      font-family: var(--font-mono);
+    }
+    .ss-tag button {
+      background: none; border: none; color: var(--c-text-muted);
+      cursor: pointer; padding: 0; display: flex; align-items: center;
+    }
+    .ss-tag button:hover { color: var(--c-danger); }
+
+    /* ---- Alert ---- */
+    .ss-alert {
+      display: flex; gap: var(--sp-3);
+      padding: var(--sp-3) var(--sp-4);
+      border-radius: var(--r-md);
+      border: 1px solid;
+      background: var(--c-bg-elevated);
+      font-size: 13px;
+    }
+    .ss-alert.info { border-color: rgba(96,165,250,0.3); background: var(--c-info-dim); }
+    .ss-alert.success { border-color: rgba(52,211,153,0.3); background: var(--c-success-dim); }
+    .ss-alert.warning { border-color: rgba(251,191,36,0.3); background: var(--c-warning-dim); }
+    .ss-alert.danger { border-color: rgba(248,113,113,0.3); background: var(--c-danger-dim); }
+    .ss-alert iconify-icon { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+    .ss-alert.info iconify-icon { color: var(--c-info); }
+    .ss-alert.success iconify-icon { color: var(--c-success); }
+    .ss-alert.warning iconify-icon { color: var(--c-warning); }
+    .ss-alert.danger iconify-icon { color: var(--c-danger); }
+    .ss-alert-body h4 { margin: 0 0 3px; font-size: 13px; font-weight: 700; color: var(--c-text-primary); }
+    .ss-alert-body p { margin: 0; color: var(--c-text-secondary); font-size: 12px; line-height: 1.5; }
+
+    /* ---- Toast ---- */
+    .ss-toast {
+      display: flex; align-items: center; gap: var(--sp-3);
+      padding: var(--sp-3) var(--sp-4);
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-md);
+      box-shadow: var(--sh-lg), var(--sh-inset);
+      font-size: 13px; min-width: 300px;
+    }
+    .ss-toast.success { border-left: 3px solid var(--c-success); }
+    .ss-toast.error { border-left: 3px solid var(--c-danger); }
+    .ss-toast iconify-icon.leading { font-size: 18px; }
+    .ss-toast.success iconify-icon.leading { color: var(--c-success); }
+    .ss-toast.error iconify-icon.leading { color: var(--c-danger); }
+    .ss-toast-body { flex: 1; }
+    .ss-toast-body strong { display: block; }
+    .ss-toast-body span { color: var(--c-text-secondary); font-size: 12px; }
+
+    /* ---- Modal (static preview) ---- */
+    .ss-modal-preview {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-xl);
+      max-width: 460px; width: 100%;
+      box-shadow: var(--sh-xl);
+      overflow: hidden;
+    }
+    .ss-modal-header {
+      padding: var(--sp-4) var(--sp-5);
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--c-border-subtle);
+    }
+    .ss-modal-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .ss-modal-body { padding: var(--sp-5); font-size: 13px; color: var(--c-text-secondary); line-height: 1.55; }
+    .ss-modal-footer {
+      padding: var(--sp-3) var(--sp-5);
+      display: flex; gap: var(--sp-2); justify-content: flex-end;
+      background: rgba(0,0,0,0.15);
+      border-top: 1px solid var(--c-border-subtle);
+    }
+
+    /* ---- Popover / Tooltip preview ---- */
+    .ss-popover {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-md);
+      padding: var(--sp-2) var(--sp-3);
+      box-shadow: var(--sh-md);
+      font-size: 12px;
+      max-width: 260px;
+      position: relative;
+    }
+    .ss-tooltip {
+      background: var(--c-text-primary);
+      color: var(--c-text-inverse);
+      padding: 4px 8px;
+      border-radius: var(--r-sm);
+      font-size: 11px; font-weight: 500;
+      box-shadow: var(--sh-md);
+      position: relative;
+    }
+    .ss-tooltip::after {
+      content: ''; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+      border-left: 4px solid transparent; border-right: 4px solid transparent;
+      border-top: 4px solid var(--c-text-primary);
+    }
+
+    /* ---- Progress bar ---- */
+    .ss-progress {
+      width: 100%; height: 6px;
+      background: var(--c-bg-input);
+      border-radius: var(--r-full);
+      overflow: hidden;
+    }
+    .ss-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--c-accent-cyan), var(--c-accent-orange));
+      border-radius: var(--r-full);
+      transition: width var(--dur-slow) var(--ease-out);
+    }
+
+    /* ---- Spinner ---- */
+    .ss-spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid var(--c-border-subtle);
+      border-top-color: var(--c-accent-cyan);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---- Skeleton ---- */
+    .ss-skeleton {
+      background: linear-gradient(90deg, var(--c-bg-input) 0%, var(--c-bg-hover) 50%, var(--c-bg-input) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+      border-radius: var(--r-sm);
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* ---- EmptyState ---- */
+    .ss-empty {
+      text-align: center;
+      padding: var(--sp-8);
+      color: var(--c-text-secondary);
+    }
+    .ss-empty-ic {
+      width: 48px; height: 48px;
+      background: var(--c-bg-input);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-lg);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--c-text-muted); margin-bottom: var(--sp-3);
+      font-size: 22px;
+    }
+    .ss-empty h4 { margin: 0 0 var(--sp-1); font-size: 14px; color: var(--c-text-primary); font-weight: 700; }
+    .ss-empty p { margin: 0 0 var(--sp-4); font-size: 12px; }
+
+    /* ---- Stepper (5-step gate) ---- */
+    .ss-stepper {
+      display: flex; align-items: center; gap: 0;
+    }
+    .ss-step {
+      display: flex; align-items: center; gap: var(--sp-2);
+      color: var(--c-text-muted); font-size: 12px; font-weight: 600;
+    }
+    .ss-step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--c-bg-input);
+      border: 1.5px solid var(--c-border-strong);
+      font-size: 11px;
+      transition: all var(--dur-fast);
+    }
+    .ss-step.done .ss-step-num { background: var(--c-success); border-color: var(--c-success); color: var(--c-bg-base); }
+    .ss-step.current .ss-step-num { background: var(--c-accent-cyan); border-color: var(--c-accent-cyan); color: var(--c-bg-base); box-shadow: var(--sh-glow-cyan); }
+    .ss-step.done .ss-step-label, .ss-step.current .ss-step-label { color: var(--c-text-primary); }
+    .ss-step-sep {
+      flex: 1; height: 1.5px;
+      background: var(--c-border-subtle);
+      margin: 0 var(--sp-2);
+    }
+    .ss-step.done + .ss-step-sep { background: var(--c-success); }
+
+    /* ---- Tabs ---- */
+    .ss-tabs {
+      display: flex; gap: 0;
+      border-bottom: 1px solid var(--c-border-subtle);
+    }
+    .ss-tab {
+      padding: var(--sp-3) var(--sp-4);
+      color: var(--c-text-secondary);
+      font-size: 13px; font-weight: 600;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all var(--dur-fast);
+      background: none; border-top: none; border-left: none; border-right: none;
+      font-family: inherit;
+    }
+    .ss-tab:hover { color: var(--c-text-primary); }
+    .ss-tab.active {
+      color: var(--c-accent-cyan);
+      border-bottom-color: var(--c-accent-cyan);
+    }
+
+    /* ---- KeyValue list ---- */
+    .ss-kv { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-2) var(--sp-4); }
+    .ss-kv dt { color: var(--c-text-muted); font-size: 12px; font-family: var(--font-mono); }
+    .ss-kv dd { margin: 0; color: var(--c-text-primary); font-size: 13px; font-weight: 500; }
+
+    /* ---- Table ---- */
+    .ss-table {
+      width: 100%;
+      border-collapse: separate; border-spacing: 0;
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+    }
+    .ss-table th {
+      text-align: left;
+      padding: var(--sp-3) var(--sp-4);
+      background: var(--c-bg-input);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+      color: var(--c-text-muted); text-transform: uppercase;
+      border-bottom: 1px solid var(--c-border-subtle);
+    }
+    .ss-table td {
+      padding: var(--sp-3) var(--sp-4);
+      font-size: 13px;
+      border-bottom: 1px solid var(--c-border-subtle);
+    }
+    .ss-table tr:last-child td { border-bottom: none; }
+    .ss-table tbody tr:hover { background: var(--c-bg-hover); }
+
+    /* ---- Timeline (DAW-style, for Gate 3 motion plan) ---- */
+    .ss-timeline {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-lg);
+      padding: var(--sp-4);
+      overflow-x: auto;
+    }
+    .ss-timeline-ruler {
+      display: flex; height: 20px;
+      border-bottom: 1px solid var(--c-border-subtle);
+      margin-bottom: var(--sp-2);
+      font-family: var(--font-mono); font-size: 10px; color: var(--c-text-muted);
+      min-width: 700px;
+    }
+    .ss-timeline-tick { flex: 1; border-left: 1px solid var(--c-border-subtle); padding-left: 4px; }
+    .ss-timeline-tick:first-child { border-left: none; }
+    .ss-timeline-tracks { display: flex; flex-direction: column; gap: 6px; min-width: 700px; }
+    .ss-timeline-track { display: flex; align-items: center; gap: var(--sp-2); }
+    .ss-timeline-track-label {
+      width: 90px; flex-shrink: 0;
+      font-size: 11px; font-weight: 700; color: var(--c-text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .ss-timeline-lane {
+      flex: 1; height: 40px;
+      background: var(--c-bg-input);
+      border-radius: var(--r-sm);
+      position: relative;
+    }
+    .ss-timeline-clip {
+      position: absolute; top: 4px; bottom: 4px;
+      border-radius: var(--r-xs);
+      padding: 4px 8px;
+      font-size: 10px; font-weight: 600;
+      color: var(--c-text-primary);
+      display: flex; align-items: center;
+      cursor: pointer;
+      transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+      border: 1px solid;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ss-timeline-clip:hover { transform: translateY(-1px); box-shadow: var(--sh-sm); }
+    .ss-timeline-clip.cyan { background: var(--c-accent-cyan-dim); border-color: var(--c-accent-cyan); color: var(--c-accent-cyan); }
+    .ss-timeline-clip.orange { background: var(--c-accent-orange-dim); border-color: var(--c-accent-orange); color: var(--c-accent-orange); }
+    .ss-timeline-clip.success { background: var(--c-success-dim); border-color: var(--c-success); color: var(--c-success); }
+    .ss-timeline-clip.info { background: var(--c-info-dim); border-color: var(--c-info); color: var(--c-info); }
+    .ss-timeline-playhead {
+      position: absolute; top: 0; bottom: 0; width: 2px;
+      background: var(--c-text-primary);
+      z-index: 10;
+      pointer-events: none;
+    }
+    .ss-timeline-playhead::before {
+      content: ''; position: absolute; top: -6px; left: -5px;
+      width: 12px; height: 12px; background: var(--c-text-primary);
+      border-radius: 50%;
+    }
+
+    /* ---- Waveform (SVG mock) ---- */
+    .ss-waveform {
+      background: var(--c-bg-input);
+      border-radius: var(--r-md);
+      padding: var(--sp-3);
+      display: flex; align-items: center; gap: var(--sp-2);
+    }
+    .ss-waveform svg { flex: 1; height: 48px; }
+    .ss-waveform-bar { fill: var(--c-accent-cyan); }
+    .ss-waveform-bar.played { fill: var(--c-accent-orange); }
+
+    /* ---- Command Palette (⌘K) ---- */
+    .ss-cmdk {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-strong);
+      border-radius: var(--r-lg);
+      width: 100%; max-width: 520px;
+      box-shadow: var(--sh-xl);
+      overflow: hidden;
+    }
+    .ss-cmdk-input {
+      display: flex; align-items: center; gap: var(--sp-2);
+      padding: var(--sp-3) var(--sp-4);
+      border-bottom: 1px solid var(--c-border-subtle);
+    }
+    .ss-cmdk-input iconify-icon { color: var(--c-text-muted); font-size: 16px; }
+    .ss-cmdk-input input {
+      flex: 1; background: none; border: none; outline: none;
+      color: var(--c-text-primary); font-family: inherit; font-size: 14px;
+    }
+    .ss-cmdk-results { padding: var(--sp-2); max-height: 300px; overflow-y: auto; }
+    .ss-cmdk-group-title {
+      padding: var(--sp-2) var(--sp-2) var(--sp-1);
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--c-text-muted); font-weight: 700;
+    }
+    .ss-cmdk-item {
+      display: flex; align-items: center; gap: var(--sp-2);
+      padding: 8px var(--sp-2);
+      border-radius: var(--r-sm);
+      color: var(--c-text-secondary); font-size: 13px;
+      cursor: pointer;
+    }
+    .ss-cmdk-item:hover, .ss-cmdk-item.active {
+      background: var(--c-bg-hover); color: var(--c-text-primary);
+    }
+    .ss-cmdk-item iconify-icon { color: var(--c-text-muted); font-size: 15px; }
+    .ss-cmdk-item .ss-cmdk-shortcut {
+      margin-left: auto; font-family: var(--font-mono); font-size: 10px;
+      color: var(--c-text-muted);
+    }
+
+    /* ============================================================
+       TEMPLATES d'ecrans
+       ============================================================ */
+
+    .ss-template {
+      background: var(--c-bg-base);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      display: grid;
+      min-height: 500px;
+    }
+
+    /* ---- Template : Dashboard ---- */
+    .tpl-dashboard {
+      grid-template-columns: 220px 1fr;
+    }
+    .tpl-dashboard-sidebar {
+      background: #08080A; border-right: 1px solid var(--c-border-subtle);
+      padding: var(--sp-4);
+      display: flex; flex-direction: column; gap: var(--sp-4);
+    }
+    .tpl-dashboard-main { padding: var(--sp-5); }
+    .tpl-dashboard-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: var(--sp-4);
+    }
+    .tpl-project-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: var(--sp-3);
+    }
+    .tpl-project-card {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-lg);
+      padding: var(--sp-4);
+      transition: all var(--dur-fast); cursor: pointer;
+    }
+    .tpl-project-card:hover { border-color: var(--c-border-strong); transform: translateY(-2px); }
+    .tpl-project-color {
+      width: 32px; height: 32px; border-radius: var(--r-sm);
+      background: linear-gradient(135deg, #FFCC00, #E6B800);
+      margin-bottom: var(--sp-3);
+    }
+    .tpl-project-card h4 { margin: 0 0 2px; font-size: 14px; font-weight: 700; }
+    .tpl-project-card .meta { color: var(--c-text-muted); font-size: 11px; font-family: var(--font-mono); }
+
+    /* ---- Template : BriefCreator (form) ---- */
+    .tpl-briefcreator {
+      grid-template-columns: 1fr;
+      padding: var(--sp-6);
+    }
+    .tpl-brief-matrix {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-md);
+      overflow: hidden;
+    }
+    .tpl-brief-matrix table { width: 100%; border-collapse: collapse; }
+    .tpl-brief-matrix th, .tpl-brief-matrix td {
+      padding: var(--sp-3); text-align: center;
+      border-bottom: 1px solid var(--c-border-subtle);
+      border-right: 1px solid var(--c-border-subtle);
+      font-size: 12px;
+    }
+    .tpl-brief-matrix th:first-child, .tpl-brief-matrix td:first-child {
+      text-align: left; font-weight: 700;
+    }
+    .tpl-brief-matrix th { background: var(--c-bg-input); color: var(--c-text-muted); text-transform: uppercase; font-size: 10px; letter-spacing: 0.06em; }
+    .tpl-brief-matrix .cell-checked { background: var(--c-accent-cyan-dim); }
+
+    /* ---- Template : GateMotion (timeline) ---- */
+    .tpl-gatemotion {
+      grid-template-rows: auto 1fr auto;
+      padding: 0;
+    }
+    .tpl-gatemotion-header {
+      padding: var(--sp-4) var(--sp-5);
+      border-bottom: 1px solid var(--c-border-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .tpl-gatemotion-body {
+      display: grid; grid-template-columns: 1fr 260px;
+      overflow: hidden;
+    }
+    .tpl-gatemotion-canvas {
+      padding: var(--sp-5);
+      display: flex; flex-direction: column; gap: var(--sp-4);
+    }
+    .tpl-gatemotion-preview {
+      aspect-ratio: 9/16; max-width: 240px; margin: 0 auto;
+      background: linear-gradient(135deg, #FFE066, #FFCC00);
+      border-radius: var(--r-lg);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--c-text-inverse); font-weight: 800;
+      box-shadow: var(--sh-lg);
+    }
+    .tpl-gatemotion-inspector {
+      background: #08080A; border-left: 1px solid var(--c-border-subtle);
+      padding: var(--sp-4); overflow-y: auto;
+    }
+    .tpl-gatemotion-footer {
+      padding: var(--sp-3) var(--sp-5);
+      border-top: 1px solid var(--c-border-subtle);
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--c-bg-elevated);
+    }
+
+    /* ---- Template : MediaLibrary ---- */
+    .tpl-medialib {
+      grid-template-columns: 200px 1fr;
+    }
+    .tpl-medialib-filters {
+      background: #08080A;
+      border-right: 1px solid var(--c-border-subtle);
+      padding: var(--sp-4);
+    }
+    .tpl-medialib-main {
+      padding: var(--sp-4);
+      overflow-y: auto;
+    }
+    .tpl-medialib-toolbar {
+      display: flex; gap: var(--sp-2); align-items: center;
+      margin-bottom: var(--sp-4);
+    }
+    .tpl-medialib-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: var(--sp-3);
+    }
+    .tpl-medialib-asset {
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border-subtle);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      transition: all var(--dur-fast); cursor: pointer;
+    }
+    .tpl-medialib-asset:hover { border-color: var(--c-accent-cyan); }
+    .tpl-medialib-asset-preview {
+      aspect-ratio: 4/3;
+      background: linear-gradient(135deg, var(--c-bg-input), var(--c-bg-hover));
+      display: flex; align-items: center; justify-content: center;
+      color: var(--c-text-muted); font-size: 24px;
+    }
+    .tpl-medialib-asset-info {
+      padding: var(--sp-2) var(--sp-3);
+    }
+    .tpl-medialib-asset-name { font-size: 12px; font-weight: 600; margin: 0; }
+    .tpl-medialib-asset-meta { font-size: 10px; color: var(--c-text-muted); font-family: var(--font-mono); }
+
+    /* Utility */
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .gap-1 { gap: var(--sp-1); } .gap-2 { gap: var(--sp-2); } .gap-3 { gap: var(--sp-3); } .gap-4 { gap: var(--sp-4); }
+    .mt-1 { margin-top: var(--sp-1); } .mt-2 { margin-top: var(--sp-2); } .mt-3 { margin-top: var(--sp-3); }
+    .text-muted { color: var(--c-text-muted); }
+    .text-sm { font-size: 12px; }
+    .font-mono { font-family: var(--font-mono); }
+  </style>
+</head>
+<body>
+  <div class="ss-app">
+    <!-- ================================ SIDEBAR NAV ================================ -->
+    <aside class="ss-nav">
+      <div class="ss-nav-brand">
+        <div class="ss-nav-brand-logo">S</div>
+        <div class="ss-nav-brand-text">SocialStudio</div>
+        <div class="ss-nav-brand-badge">v0.1</div>
+      </div>
+
+      <div class="ss-nav-section">
+        <div class="ss-nav-title">Fondations</div>
+        <a class="ss-nav-link active" href="#intro"><iconify-icon icon="lucide:sparkles"></iconify-icon>Introduction</a>
+        <a class="ss-nav-link" href="#tokens"><iconify-icon icon="lucide:palette"></iconify-icon>Design tokens</a>
+        <a class="ss-nav-link" href="#typography"><iconify-icon icon="lucide:type"></iconify-icon>Typography</a>
+        <a class="ss-nav-link" href="#spacing"><iconify-icon icon="lucide:ruler"></iconify-icon>Spacing & Radius</a>
+        <a class="ss-nav-link" href="#motion"><iconify-icon icon="lucide:zap"></iconify-icon>Motion</a>
+      </div>
+
+      <div class="ss-nav-section">
+        <div class="ss-nav-title">Actions</div>
+        <a class="ss-nav-link" href="#buttons"><iconify-icon icon="lucide:mouse-pointer-click"></iconify-icon>Buttons</a>
+        <a class="ss-nav-link" href="#form-controls"><iconify-icon icon="lucide:toggle-right"></iconify-icon>Form Controls</a>
+      </div>
+
+      <div class="ss-nav-section">
+        <div class="ss-nav-title">Inputs</div>
+        <a class="ss-nav-link" href="#inputs"><iconify-icon icon="lucide:square-pen"></iconify-icon>Inputs</a>
+      </div>
+
+      <div class="ss-nav-section">
+        <div class="ss-nav-title">Data display</div>
+        <a class="ss-nav-link" href="#card"><iconify-icon icon="lucide:layout"></iconify-icon>Cards</a>
+        <a class="ss-nav-link" href="#badges"><iconify-icon icon="lucide:tag"></iconify-icon>Badges & Status</a>
+        <a class="ss-nav-link" href="#avatars"><iconify-icon icon="lucide:user"></iconify-icon>Avatars & Tags</a>
+        <a class="ss-nav-link" href="#tables"><iconify-icon icon="lucide:table"></iconify-icon>Tables & Lists</a>
+      </div>
+
+      <div class="ss-nav-section">
+        <div class="ss-nav-title">Feedback</div>
+        <a class="ss-nav-link" href="#alerts"><iconify-icon icon="lucide:alert-triangle"></iconify-icon>Alerts & Toasts</a>
+        <a class="ss-nav-link" href="#overlays"><iconify-icon icon="lucide:layers"></iconify-icon>Overlays</a>
+        <a class="ss-nav-link" href="#loaders"><iconify-icon icon="lucide:loader"></iconify-icon>Loaders</a>
+      </div>
+
+      <div class="ss-nav-section">
+        <div class="ss-nav-title">Navigation</div>
+        <a class="ss-nav-link" href="#tabs-stepper"><iconify-icon icon="lucide:list-ordered"></iconify-icon>Tabs & Stepper</a>
+        <a class="ss-nav-link" href="#cmdk"><iconify-icon icon="lucide:command"></iconify-icon>Command palette</a>
+      </div>
+
+      <div class="ss-nav-section">
+        <div class="ss-nav-title">Media pro</div>
+        <a class="ss-nav-link" href="#timeline"><iconify-icon icon="lucide:timer"></iconify-icon>Timeline (DAW)</a>
+        <a class="ss-nav-link" href="#waveform"><iconify-icon icon="lucide:audio-lines"></iconify-icon>Waveform</a>
+      </div>
+
+      <div class="ss-nav-section">
+        <div class="ss-nav-title">Templates</div>
+        <a class="ss-nav-link" href="#tpl-dashboard"><iconify-icon icon="lucide:layout-dashboard"></iconify-icon>Dashboard</a>
+        <a class="ss-nav-link" href="#tpl-brief"><iconify-icon icon="lucide:file-plus"></iconify-icon>Brief Creator</a>
+        <a class="ss-nav-link" href="#tpl-motion"><iconify-icon icon="lucide:film"></iconify-icon>Gate Motion</a>
+        <a class="ss-nav-link" href="#tpl-media"><iconify-icon icon="lucide:image"></iconify-icon>Media Library</a>
+      </div>
+    </aside>
+
+    <!-- ================================ THEME TOGGLE ================================ -->
+    <div class="ss-theme-toggle">
+      <button class="ss-icon-btn solid" id="themeToggle" title="Toggle theme">
+        <iconify-icon icon="lucide:sun-moon"></iconify-icon>
+      </button>
+    </div>
+
+    <!-- ================================ MAIN ================================ -->
+    <main class="ss-main">
+      <header class="ss-main-header" id="intro">
+        <h1>SocialStudio — Design System</h1>
+        <p>Tokens, composants et templates pour le studio de contenu social piloté par agents. Style « Studio noir dense » inspiré de Rive, DaVinci Resolve et Descript.</p>
+      </header>
+
+      <!-- =================== TOKENS =================== -->
+      <section class="ss-section" id="tokens">
+        <h2 class="ss-section-title">Design tokens</h2>
+        <p class="ss-section-desc">Palette : base neutre chaud + accents cyan / orange. Dark mode par défaut.</p>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Neutres</h3>
+          <div class="swatch-grid">
+            <div class="swatch"><div class="swatch-color" style="background:#0A0A0B"></div><div class="swatch-info"><div class="swatch-name">bg-base</div><div class="swatch-value">#0A0A0B</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#141416"></div><div class="swatch-info"><div class="swatch-name">bg-elevated</div><div class="swatch-value">#141416</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#1A1A1D"></div><div class="swatch-info"><div class="swatch-name">bg-input</div><div class="swatch-value">#1A1A1D</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#1E1E22"></div><div class="swatch-info"><div class="swatch-name">bg-hover</div><div class="swatch-value">#1E1E22</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#26262B"></div><div class="swatch-info"><div class="swatch-name">border-subtle</div><div class="swatch-value">#26262B</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#3A3A42"></div><div class="swatch-info"><div class="swatch-name">border-strong</div><div class="swatch-value">#3A3A42</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#6B6B75"></div><div class="swatch-info"><div class="swatch-name">text-muted</div><div class="swatch-value">#6B6B75</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#A0A0A8"></div><div class="swatch-info"><div class="swatch-name">text-secondary</div><div class="swatch-value">#A0A0A8</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#F5F5F7"></div><div class="swatch-info"><div class="swatch-name">text-primary</div><div class="swatch-value">#F5F5F7</div></div></div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Accents & sémantiques</h3>
+          <div class="swatch-grid">
+            <div class="swatch"><div class="swatch-color" style="background:#00D9FF"></div><div class="swatch-info"><div class="swatch-name">accent-cyan</div><div class="swatch-value">#00D9FF</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#FF6B35"></div><div class="swatch-info"><div class="swatch-name">accent-orange</div><div class="swatch-value">#FF6B35</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#34D399"></div><div class="swatch-info"><div class="swatch-name">success</div><div class="swatch-value">#34D399</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#FBBF24"></div><div class="swatch-info"><div class="swatch-name">warning</div><div class="swatch-value">#FBBF24</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#F87171"></div><div class="swatch-info"><div class="swatch-name">danger</div><div class="swatch-value">#F87171</div></div></div>
+            <div class="swatch"><div class="swatch-color" style="background:#60A5FA"></div><div class="swatch-info"><div class="swatch-name">info</div><div class="swatch-value">#60A5FA</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== TYPOGRAPHY =================== -->
+      <section class="ss-section" id="typography">
+        <h2 class="ss-section-title">Typography</h2>
+        <p class="ss-section-desc">Inter Variable partout, JetBrains Mono pour code & metadata. Line-heights tunées pour dense UI.</p>
+        <div class="ss-demo flow">
+          <div class="type-scale-row"><span class="type-scale-label">4xl / 36 800</span><span class="type-scale-preview" style="font-size:36px;font-weight:800;letter-spacing:-0.02em;line-height:1.25">Créer un contenu qui convertit.</span></div>
+          <div class="type-scale-row"><span class="type-scale-label">3xl / 30 700</span><span class="type-scale-preview" style="font-size:30px;font-weight:700;letter-spacing:-0.015em;line-height:1.3">Créer un contenu qui convertit.</span></div>
+          <div class="type-scale-row"><span class="type-scale-label">2xl / 24 700</span><span class="type-scale-preview" style="font-size:24px;font-weight:700;line-height:1.35">Créer un contenu qui convertit.</span></div>
+          <div class="type-scale-row"><span class="type-scale-label">xl / 20 600</span><span class="type-scale-preview" style="font-size:20px;font-weight:600;line-height:1.4">Créer un contenu qui convertit.</span></div>
+          <div class="type-scale-row"><span class="type-scale-label">lg / 17 600</span><span class="type-scale-preview" style="font-size:17px;font-weight:600;line-height:1.45">Créer un contenu qui convertit.</span></div>
+          <div class="type-scale-row"><span class="type-scale-label">md / 15 500</span><span class="type-scale-preview" style="font-size:15px;font-weight:500;line-height:1.5">Créer un contenu qui convertit.</span></div>
+          <div class="type-scale-row"><span class="type-scale-label">base / 14 500</span><span class="type-scale-preview" style="font-size:14px;font-weight:500;line-height:1.5">Créer un contenu qui convertit.</span></div>
+          <div class="type-scale-row"><span class="type-scale-label">sm / 12 500</span><span class="type-scale-preview" style="font-size:12px;font-weight:500;line-height:1.45">Créer un contenu qui convertit.</span></div>
+          <div class="type-scale-row"><span class="type-scale-label">xs / 11 500</span><span class="type-scale-preview" style="font-size:11px;font-weight:500;line-height:1.4">Créer un contenu qui convertit.</span></div>
+          <div class="type-scale-row"><span class="type-scale-label">mono / 12</span><span class="type-scale-preview font-mono" style="font-size:12px">const brief = { theme: 'goethe_b1' }</span></div>
+        </div>
+      </section>
+
+      <!-- =================== SPACING & RADIUS =================== -->
+      <section class="ss-section" id="spacing">
+        <h2 class="ss-section-title">Spacing & Radius</h2>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Spacing (base 4)</h3>
+          <div class="ss-demo">
+            <div class="spacing-grid">
+              <div><div class="spacing-block" style="width:4px;height:80px"></div><div class="spacing-label">1<br>4</div></div>
+              <div><div class="spacing-block" style="width:8px;height:80px"></div><div class="spacing-label">2<br>8</div></div>
+              <div><div class="spacing-block" style="width:12px;height:80px"></div><div class="spacing-label">3<br>12</div></div>
+              <div><div class="spacing-block" style="width:16px;height:80px"></div><div class="spacing-label">4<br>16</div></div>
+              <div><div class="spacing-block" style="width:20px;height:80px"></div><div class="spacing-label">5<br>20</div></div>
+              <div><div class="spacing-block" style="width:24px;height:80px"></div><div class="spacing-label">6<br>24</div></div>
+              <div><div class="spacing-block" style="width:32px;height:80px"></div><div class="spacing-label">8<br>32</div></div>
+              <div><div class="spacing-block" style="width:40px;height:80px"></div><div class="spacing-label">10<br>40</div></div>
+              <div><div class="spacing-block" style="width:48px;height:80px"></div><div class="spacing-label">12<br>48</div></div>
+              <div><div class="spacing-block" style="width:64px;height:80px"></div><div class="spacing-label">16<br>64</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Border radius</h3>
+          <div class="radius-grid">
+            <div class="radius-tile" style="border-radius:4px">4</div>
+            <div class="radius-tile" style="border-radius:6px">6</div>
+            <div class="radius-tile" style="border-radius:8px">8</div>
+            <div class="radius-tile" style="border-radius:12px">12</div>
+            <div class="radius-tile" style="border-radius:16px">16</div>
+            <div class="radius-tile" style="border-radius:20px">20</div>
+            <div class="radius-tile" style="border-radius:9999px">full</div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Shadows</h3>
+          <div class="ss-demo" style="background:var(--c-bg-base)">
+            <div style="width:120px;height:80px;background:var(--c-bg-elevated);border-radius:var(--r-md);box-shadow:var(--sh-xs);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px">xs</div>
+            <div style="width:120px;height:80px;background:var(--c-bg-elevated);border-radius:var(--r-md);box-shadow:var(--sh-sm);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px">sm</div>
+            <div style="width:120px;height:80px;background:var(--c-bg-elevated);border-radius:var(--r-md);box-shadow:var(--sh-md);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px">md</div>
+            <div style="width:120px;height:80px;background:var(--c-bg-elevated);border-radius:var(--r-md);box-shadow:var(--sh-lg);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px">lg</div>
+            <div style="width:120px;height:80px;background:var(--c-bg-elevated);border-radius:var(--r-md);box-shadow:var(--sh-xl);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px">xl</div>
+            <div style="width:120px;height:80px;background:var(--c-bg-elevated);border-radius:var(--r-md);box-shadow:var(--sh-glow-cyan);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--c-accent-cyan)">glow-cyan</div>
+            <div style="width:120px;height:80px;background:var(--c-bg-elevated);border-radius:var(--r-md);box-shadow:var(--sh-glow-orange);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--c-accent-orange)">glow-orange</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== MOTION =================== -->
+      <section class="ss-section" id="motion">
+        <h2 class="ss-section-title">Motion</h2>
+        <p class="ss-section-desc">Durées et easings pour transitions cohérentes.</p>
+        <div class="ss-demo flow">
+          <dl class="ss-kv">
+            <dt>--dur-fast</dt><dd>120ms — micro-interactions (hover, press, focus)</dd>
+            <dt>--dur-normal</dt><dd>200ms — dropdowns, toggles, cards enter</dd>
+            <dt>--dur-slow</dt><dd>400ms — modals, scenes transitions</dd>
+            <dt>--ease-out</dt><dd class="font-mono">cubic-bezier(0.22, 1, 0.36, 1)</dd>
+            <dt>--ease-in-out</dt><dd class="font-mono">cubic-bezier(0.65, 0, 0.35, 1)</dd>
+            <dt>--ease-bounce</dt><dd class="font-mono">cubic-bezier(0.34, 1.56, 0.64, 1)</dd>
+          </dl>
+        </div>
+      </section>
+
+      <!-- =================== BUTTONS =================== -->
+      <section class="ss-section" id="buttons">
+        <h2 class="ss-section-title">Buttons</h2>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Variants</h3>
+          <p class="ss-subsection-desc">.ss-btn + .ss-btn-{primary|secondary|ghost|danger}</p>
+          <div class="ss-demo">
+            <button class="ss-btn ss-btn-primary">Créer un brief</button>
+            <button class="ss-btn ss-btn-secondary">Annuler</button>
+            <button class="ss-btn ss-btn-ghost">Passer</button>
+            <button class="ss-btn ss-btn-danger">Supprimer</button>
+            <button class="ss-btn ss-btn-primary" disabled>Désactivé</button>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Avec icônes</h3>
+          <div class="ss-demo">
+            <button class="ss-btn ss-btn-primary"><iconify-icon icon="lucide:play"></iconify-icon>Lancer pipeline</button>
+            <button class="ss-btn ss-btn-secondary"><iconify-icon icon="lucide:upload"></iconify-icon>Uploader asset</button>
+            <button class="ss-btn ss-btn-ghost">Voir details<iconify-icon icon="lucide:chevron-right"></iconify-icon></button>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Tailles</h3>
+          <div class="ss-demo">
+            <button class="ss-btn ss-btn-primary ss-btn-sm">Small</button>
+            <button class="ss-btn ss-btn-primary">Default</button>
+            <button class="ss-btn ss-btn-primary ss-btn-lg">Large</button>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Icon buttons</h3>
+          <div class="ss-demo">
+            <button class="ss-icon-btn"><iconify-icon icon="lucide:more-horizontal"></iconify-icon></button>
+            <button class="ss-icon-btn solid"><iconify-icon icon="lucide:settings"></iconify-icon></button>
+            <button class="ss-icon-btn lg solid"><iconify-icon icon="lucide:plus"></iconify-icon></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== FORM CONTROLS =================== -->
+      <section class="ss-section" id="form-controls">
+        <h2 class="ss-section-title">Form controls</h2>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Segmented control</h3>
+          <div class="ss-demo">
+            <div class="ss-segmented" id="segDemo">
+              <button class="active" data-seg="video">Video</button>
+              <button data-seg="slide">Slide</button>
+              <button data-seg="image">Image</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Switch / Toggle</h3>
+          <div class="ss-demo">
+            <div class="ss-switch on" data-switch></div>
+            <div class="ss-switch" data-switch></div>
+            <span class="ss-check-label">
+              <div class="ss-switch on" data-switch></div>
+              Notifications
+            </span>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Checkbox & Radio</h3>
+          <div class="ss-demo stacked">
+            <label class="ss-check-label"><span class="ss-checkbox checked" data-check><iconify-icon icon="lucide:check"></iconify-icon></span>Multi-agent conversation activée</label>
+            <label class="ss-check-label"><span class="ss-checkbox" data-check></span>Audit auto avant livraison</label>
+            <label class="ss-check-label"><span class="ss-radio checked" data-radio></span>Ton enjoué</label>
+            <label class="ss-check-label"><span class="ss-radio" data-radio></span>Ton professionnel</label>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Slider</h3>
+          <div class="ss-demo stacked" style="max-width:400px">
+            <label class="ss-label">Voice pace <span class="text-muted font-mono text-sm" id="paceVal">1.0×</span></label>
+            <input type="range" class="ss-slider" min="0.5" max="2" step="0.1" value="1" id="paceSlider">
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== INPUTS =================== -->
+      <section class="ss-section" id="inputs">
+        <h2 class="ss-section-title">Inputs</h2>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Text input & textarea</h3>
+          <div class="ss-demo stacked narrow">
+            <div>
+              <label class="ss-label">Nom du projet</label>
+              <input class="ss-input" placeholder="Ex : Deutsch Exam" value="Deutsch Exam">
+            </div>
+            <div>
+              <label class="ss-label">Intent <span class="ss-optional">(sera enrichie par l'agent brief)</span></label>
+              <textarea class="ss-input" rows="3" placeholder="Ex : je veux annoncer aux étudiants B1 le nouveau bot IA...">Je veux annoncer aux étudiants B1 qu'un bot IA d'allemand est dispo 24/7 dans l'app.</textarea>
+              <div class="ss-hint">Max 500 caractères. L'orchestrateur en dérivera un brief complet.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Input group (icône + kbd)</h3>
+          <div class="ss-demo narrow">
+            <div class="ss-input-group" style="width:100%">
+              <iconify-icon icon="lucide:search"></iconify-icon>
+              <input placeholder="Rechercher un projet, brief, asset...">
+              <kbd>⌘K</kbd>
+            </div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Select</h3>
+          <div class="ss-demo narrow">
+            <select class="ss-input ss-select">
+              <option>Claude Sonnet 4.6</option>
+              <option>Claude Opus 4.7</option>
+              <option>Claude Haiku 4.5</option>
+              <option>GPT-4o mini</option>
+              <option>Gemini 2.5 Flash</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== CARDS =================== -->
+      <section class="ss-section" id="card">
+        <h2 class="ss-section-title">Cards</h2>
+        <div class="ss-demo" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)">
+          <div class="ss-card hoverable">
+            <div class="ss-card-header">
+              <div>
+                <h4 class="ss-card-title">Deutsch Exam</h4>
+                <p class="ss-card-subtitle">3 briefs en cours</p>
+              </div>
+              <span class="ss-badge cyan">Actif</span>
+            </div>
+            <p class="ss-card-body">Prépa examens Goethe, TELC, ÖSD pour étudiants camerounais. Brand palette or + dark.</p>
+            <div class="ss-card-footer">
+              <span class="ss-status success"><span class="ss-status-dot"></span>Tous les briefs à jour</span>
+              <button class="ss-btn ss-btn-ghost ss-btn-sm">Ouvrir<iconify-icon icon="lucide:arrow-up-right"></iconify-icon></button>
+            </div>
+          </div>
+          <div class="ss-card hoverable">
+            <div class="ss-card-header">
+              <div>
+                <h4 class="ss-card-title">Alter Ego</h4>
+                <p class="ss-card-subtitle">1 brief pending review</p>
+              </div>
+              <span class="ss-badge orange">Draft</span>
+            </div>
+            <p class="ss-card-body">Plateforme génération de personas. Brand palette violet + neutre.</p>
+            <div class="ss-card-footer">
+              <span class="ss-status warning"><span class="ss-status-dot"></span>Gate 3 en attente</span>
+              <button class="ss-btn ss-btn-ghost ss-btn-sm">Ouvrir<iconify-icon icon="lucide:arrow-up-right"></iconify-icon></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== BADGES & STATUS =================== -->
+      <section class="ss-section" id="badges">
+        <h2 class="ss-section-title">Badges & Status</h2>
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Badges</h3>
+          <div class="ss-demo">
+            <span class="ss-badge">Default</span>
+            <span class="ss-badge cyan">TikTok</span>
+            <span class="ss-badge orange">LinkedIn</span>
+            <span class="ss-badge success">Approuvé</span>
+            <span class="ss-badge warning">En review</span>
+            <span class="ss-badge danger">Erreur</span>
+            <span class="ss-badge info">Info</span>
+            <span class="ss-badge cyan"><iconify-icon icon="lucide:sparkles"></iconify-icon>Nouveau</span>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Status pills</h3>
+          <div class="ss-demo">
+            <span class="ss-status pending"><span class="ss-status-dot"></span>En attente</span>
+            <span class="ss-status running"><span class="ss-status-dot"></span>En cours</span>
+            <span class="ss-status success"><span class="ss-status-dot"></span>Terminé</span>
+            <span class="ss-status warning"><span class="ss-status-dot"></span>Attention</span>
+            <span class="ss-status error"><span class="ss-status-dot"></span>Échoué</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== AVATARS & TAGS =================== -->
+      <section class="ss-section" id="avatars">
+        <h2 class="ss-section-title">Avatars & Tags</h2>
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Avatars</h3>
+          <div class="ss-demo">
+            <span class="ss-avatar sm">R</span>
+            <span class="ss-avatar">RD</span>
+            <span class="ss-avatar lg">RD</span>
+            <span class="ss-avatar-group">
+              <span class="ss-avatar sm">A</span>
+              <span class="ss-avatar sm" style="background:linear-gradient(135deg,#74B9FF,#0984E3)">B</span>
+              <span class="ss-avatar sm" style="background:linear-gradient(135deg,#A29BFE,#6C5CE7)">C</span>
+              <span class="ss-avatar sm" style="background:linear-gradient(135deg,#55EFC4,#00B894)">D</span>
+              <span class="ss-avatar sm" style="background:var(--c-bg-input);color:var(--c-text-secondary)">+3</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Tags (media library)</h3>
+          <div class="ss-demo">
+            <span class="ss-tag">bpm:98</span>
+            <span class="ss-tag">lufs:-14</span>
+            <span class="ss-tag">mood:energetic <button><iconify-icon icon="lucide:x" width="10"></iconify-icon></button></span>
+            <span class="ss-tag">tiktok <button><iconify-icon icon="lucide:x" width="10"></iconify-icon></button></span>
+            <span class="ss-tag">license:CC0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== TABLES & LISTS =================== -->
+      <section class="ss-section" id="tables">
+        <h2 class="ss-section-title">Tables & Lists</h2>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Key-value list</h3>
+          <div class="ss-demo">
+            <dl class="ss-kv">
+              <dt>brief_id</dt><dd>brief_47_gxq</dd>
+              <dt>project</dt><dd>Deutsch Exam</dd>
+              <dt>agents</dt><dd>7 (5 rounds moy.)</dd>
+              <dt>coût total</dt><dd>$0.234</dd>
+              <dt>durée</dt><dd>11 min 42 s</dd>
+              <dt>status</dt><dd><span class="ss-status success"><span class="ss-status-dot"></span>Livré</span></dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Table</h3>
+          <div class="ss-demo flow" style="padding:0">
+            <table class="ss-table">
+              <thead>
+                <tr><th>Brief</th><th>Plateformes</th><th>Sorties</th><th>Status</th><th>Coût</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Bot IA 24/7</strong></td>
+                  <td><span class="ss-badge cyan">TikTok</span> <span class="ss-badge orange">LinkedIn</span></td>
+                  <td>6</td>
+                  <td><span class="ss-status success"><span class="ss-status-dot"></span>Livré</span></td>
+                  <td class="font-mono">$0.234</td>
+                  <td><button class="ss-icon-btn"><iconify-icon icon="lucide:more-horizontal"></iconify-icon></button></td>
+                </tr>
+                <tr>
+                  <td><strong>Sprint B1 rentrée</strong></td>
+                  <td><span class="ss-badge cyan">TikTok</span> <span class="ss-badge">FB</span></td>
+                  <td>4</td>
+                  <td><span class="ss-status running"><span class="ss-status-dot"></span>Gate 3</span></td>
+                  <td class="font-mono">$0.088</td>
+                  <td><button class="ss-icon-btn"><iconify-icon icon="lucide:more-horizontal"></iconify-icon></button></td>
+                </tr>
+                <tr>
+                  <td><strong>Bourse Allemagne 2027</strong></td>
+                  <td><span class="ss-badge orange">LinkedIn</span></td>
+                  <td>1</td>
+                  <td><span class="ss-status pending"><span class="ss-status-dot"></span>Draft</span></td>
+                  <td class="font-mono">$0.000</td>
+                  <td><button class="ss-icon-btn"><iconify-icon icon="lucide:more-horizontal"></iconify-icon></button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== ALERTS & TOASTS =================== -->
+      <section class="ss-section" id="alerts">
+        <h2 class="ss-section-title">Alerts & Toasts</h2>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Alerts (inline)</h3>
+          <div class="ss-demo stacked">
+            <div class="ss-alert info" style="width:100%">
+              <iconify-icon icon="lucide:info"></iconify-icon>
+              <div class="ss-alert-body"><h4>Multi-agent conversation activée</h4><p>Les agents peuvent négocier jusqu'à 3 tours pour converger. Coût token +40%.</p></div>
+            </div>
+            <div class="ss-alert success" style="width:100%">
+              <iconify-icon icon="lucide:check-circle-2"></iconify-icon>
+              <div class="ss-alert-body"><h4>Brief validé, pipeline lancée</h4><p>ETA ~11 min · 6 sorties multi-plateformes en cours de génération.</p></div>
+            </div>
+            <div class="ss-alert warning" style="width:100%">
+              <iconify-icon icon="lucide:alert-triangle"></iconify-icon>
+              <div class="ss-alert-body"><h4>Auditor a flagué 2 problèmes</h4><p>Caption LinkedIn dépasse 1300 caractères. Hashtag #freegoethe banni sur TikTok.</p></div>
+            </div>
+            <div class="ss-alert danger" style="width:100%">
+              <iconify-icon icon="lucide:x-circle"></iconify-icon>
+              <div class="ss-alert-body"><h4>Rendering échoué scène 5</h4><p>Puppeteer timeout sur asset externe. Retry manuel possible.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Toasts</h3>
+          <div class="ss-demo stacked">
+            <div class="ss-toast success"><iconify-icon icon="lucide:check-circle-2" class="leading"></iconify-icon><div class="ss-toast-body"><strong>Asset ajouté à la library</strong><span>bed_educ_afrobeat_98bpm.mp3</span></div></div>
+            <div class="ss-toast error"><iconify-icon icon="lucide:x-circle" class="leading"></iconify-icon><div class="ss-toast-body"><strong>TTS Gemini indisponible</strong><span>Fallback ElevenLabs activé automatiquement</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== OVERLAYS =================== -->
+      <section class="ss-section" id="overlays">
+        <h2 class="ss-section-title">Overlays</h2>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Modal (preview statique)</h3>
+          <div class="ss-demo" style="justify-content:center;background:rgba(0,0,0,0.4)">
+            <div class="ss-modal-preview">
+              <div class="ss-modal-header">
+                <h4 class="ss-modal-title">Éditer la scène 3 · Introduction bot</h4>
+                <button class="ss-icon-btn"><iconify-icon icon="lucide:x"></iconify-icon></button>
+              </div>
+              <div class="ss-modal-body">
+                <label class="ss-label">Template</label>
+                <select class="ss-input ss-select" style="margin-bottom:var(--sp-3)">
+                  <option>hook-txt-typewriter</option><option>prob-emotion</option><option>solution-reveal</option>
+                </select>
+                <label class="ss-label">Timing (s)</label>
+                <input class="ss-input" value="3.0 → 7.5">
+              </div>
+              <div class="ss-modal-footer">
+                <button class="ss-btn ss-btn-ghost">Annuler</button>
+                <button class="ss-btn ss-btn-primary">Sauvegarder & re-render scène</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Popover & Tooltip</h3>
+          <div class="ss-demo" style="gap:var(--sp-8);align-items:flex-start">
+            <div class="ss-popover">
+              <strong style="display:block;margin-bottom:4px">Info modèle LLM</strong>
+              <span class="text-sm text-muted">Claude Sonnet 4.6 — meilleur ratio créativité / respect contraintes pour scriptwriter.</span>
+            </div>
+            <div class="ss-tooltip" style="margin-top:24px">Ripple gold sur tap</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== LOADERS =================== -->
+      <section class="ss-section" id="loaders">
+        <h2 class="ss-section-title">Loaders & Empty states</h2>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Progress & Spinner</h3>
+          <div class="ss-demo stacked">
+            <div style="width:100%">
+              <div class="flex items-center gap-3" style="justify-content:space-between;margin-bottom:6px"><span class="text-sm">Rendering vidéo · scène 4/9</span><span class="text-sm text-muted font-mono">44 %</span></div>
+              <div class="ss-progress"><div class="ss-progress-fill" style="width:44%"></div></div>
+            </div>
+            <div class="flex items-center gap-3"><span class="ss-spinner"></span><span class="text-sm text-muted">Whisper transcription en cours…</span></div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Skeleton</h3>
+          <div class="ss-demo stacked">
+            <div class="ss-skeleton" style="width:200px;height:14px"></div>
+            <div class="ss-skeleton" style="width:340px;height:14px"></div>
+            <div class="ss-skeleton" style="width:280px;height:14px"></div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Empty state</h3>
+          <div class="ss-demo">
+            <div class="ss-empty" style="width:100%">
+              <div class="ss-empty-ic"><iconify-icon icon="lucide:inbox"></iconify-icon></div>
+              <h4>Aucun brief pour l'instant</h4>
+              <p>Crée ton premier brief pour lancer la génération multi-plateforme.</p>
+              <button class="ss-btn ss-btn-primary"><iconify-icon icon="lucide:plus"></iconify-icon>Nouveau brief</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== TABS & STEPPER =================== -->
+      <section class="ss-section" id="tabs-stepper">
+        <h2 class="ss-section-title">Tabs & Stepper</h2>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Tabs</h3>
+          <div class="ss-demo flow">
+            <div class="ss-tabs">
+              <button class="ss-tab active">Script</button>
+              <button class="ss-tab">Audio</button>
+              <button class="ss-tab">Motion plan</button>
+              <button class="ss-tab">Renders</button>
+              <button class="ss-tab">Metadata</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ss-subsection">
+          <h3 class="ss-subsection-title">Stepper — 5 gates du brief</h3>
+          <div class="ss-demo">
+            <div class="ss-stepper" style="width:100%">
+              <div class="ss-step done"><span class="ss-step-num"><iconify-icon icon="lucide:check"></iconify-icon></span><span class="ss-step-label">Script</span></div>
+              <div class="ss-step-sep"></div>
+              <div class="ss-step done"><span class="ss-step-num"><iconify-icon icon="lucide:check"></iconify-icon></span><span class="ss-step-label">Audio</span></div>
+              <div class="ss-step-sep"></div>
+              <div class="ss-step current"><span class="ss-step-num">3</span><span class="ss-step-label">Motion</span></div>
+              <div class="ss-step-sep"></div>
+              <div class="ss-step"><span class="ss-step-num">4</span><span class="ss-step-label">Renders</span></div>
+              <div class="ss-step-sep"></div>
+              <div class="ss-step"><span class="ss-step-num">5</span><span class="ss-step-label">Metadata</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== CMDK =================== -->
+      <section class="ss-section" id="cmdk">
+        <h2 class="ss-section-title">Command palette (⌘K)</h2>
+        <div class="ss-demo" style="justify-content:center;background:rgba(0,0,0,0.4)">
+          <div class="ss-cmdk">
+            <div class="ss-cmdk-input">
+              <iconify-icon icon="lucide:search"></iconify-icon>
+              <input value="brief" placeholder="Type a command or search...">
+              <kbd style="background:var(--c-bg-input);border:1px solid var(--c-border-subtle);border-radius:var(--r-sm);padding:2px 6px;font-family:var(--font-mono);font-size:10px;color:var(--c-text-muted)">ESC</kbd>
+            </div>
+            <div class="ss-cmdk-results">
+              <div class="ss-cmdk-group-title">Actions</div>
+              <div class="ss-cmdk-item active"><iconify-icon icon="lucide:file-plus"></iconify-icon>Nouveau brief<span class="ss-cmdk-shortcut">⌘N</span></div>
+              <div class="ss-cmdk-item"><iconify-icon icon="lucide:upload"></iconify-icon>Uploader asset<span class="ss-cmdk-shortcut">⌘U</span></div>
+              <div class="ss-cmdk-group-title">Récents</div>
+              <div class="ss-cmdk-item"><iconify-icon icon="lucide:file-text"></iconify-icon>Brief · Bot IA 24/7</div>
+              <div class="ss-cmdk-item"><iconify-icon icon="lucide:file-text"></iconify-icon>Brief · Sprint B1 rentrée</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== TIMELINE (DAW) =================== -->
+      <section class="ss-section" id="timeline">
+        <h2 class="ss-section-title">Timeline (DAW-style)</h2>
+        <p class="ss-section-desc">Composant central de la Gate 3 — Motion plan. 3 tracks : scenes / audio / SFX.</p>
+        <div class="ss-timeline">
+          <div class="ss-timeline-ruler">
+            <div class="ss-timeline-tick">0s</div><div class="ss-timeline-tick">5s</div><div class="ss-timeline-tick">10s</div>
+            <div class="ss-timeline-tick">15s</div><div class="ss-timeline-tick">20s</div><div class="ss-timeline-tick">25s</div>
+            <div class="ss-timeline-tick">30s</div><div class="ss-timeline-tick">35s</div><div class="ss-timeline-tick">40s</div><div class="ss-timeline-tick">45s</div>
+          </div>
+          <div class="ss-timeline-tracks">
+            <div class="ss-timeline-track">
+              <div class="ss-timeline-track-label">Scenes</div>
+              <div class="ss-timeline-lane">
+                <div class="ss-timeline-clip cyan" style="left:0%;width:11%">Hook</div>
+                <div class="ss-timeline-clip cyan" style="left:11%;width:22%">Problème</div>
+                <div class="ss-timeline-clip cyan" style="left:33%;width:33%">Solution</div>
+                <div class="ss-timeline-clip cyan" style="left:66%;width:22%">Demo</div>
+                <div class="ss-timeline-clip cyan" style="left:88%;width:12%">CTA</div>
+                <div class="ss-timeline-playhead" style="left:44%"></div>
+              </div>
+            </div>
+            <div class="ss-timeline-track">
+              <div class="ss-timeline-track-label">Voice</div>
+              <div class="ss-timeline-lane">
+                <div class="ss-timeline-clip orange" style="left:2%;width:15%">Bloc 1</div>
+                <div class="ss-timeline-clip orange" style="left:20%;width:20%">Bloc 2</div>
+                <div class="ss-timeline-clip orange" style="left:42%;width:25%">Bloc 3</div>
+                <div class="ss-timeline-clip orange" style="left:70%;width:20%">Bloc 4</div>
+                <div class="ss-timeline-clip orange" style="left:92%;width:6%">CTA</div>
+              </div>
+            </div>
+            <div class="ss-timeline-track">
+              <div class="ss-timeline-track-label">SFX</div>
+              <div class="ss-timeline-lane">
+                <div class="ss-timeline-clip info" style="left:11%;width:3%">tap</div>
+                <div class="ss-timeline-clip info" style="left:33%;width:3%">swoosh</div>
+                <div class="ss-timeline-clip success" style="left:66%;width:4%">ding</div>
+                <div class="ss-timeline-clip info" style="left:88%;width:3%">pop</div>
+              </div>
+            </div>
+            <div class="ss-timeline-track">
+              <div class="ss-timeline-track-label">Music</div>
+              <div class="ss-timeline-lane">
+                <div class="ss-timeline-clip" style="left:0%;width:100%;background:rgba(255,255,255,0.05);border-color:var(--c-border-strong);color:var(--c-text-muted)">bed_educ_afrobeat_98bpm.mp3 · -22 dB · ducking under voice</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== WAVEFORM =================== -->
+      <section class="ss-section" id="waveform">
+        <h2 class="ss-section-title">Waveform</h2>
+        <p class="ss-section-desc">Preview audio dans Gate 2 & media library.</p>
+        <div class="ss-demo flow">
+          <div class="ss-waveform">
+            <button class="ss-icon-btn solid lg"><iconify-icon icon="lucide:play"></iconify-icon></button>
+            <svg viewBox="0 0 400 48" preserveAspectRatio="none">
+              <g id="wave-bars"></g>
+            </svg>
+            <div class="text-sm text-muted font-mono">0:12 / 0:45</div>
+          </div>
+          <script>
+            (function(){
+              const g = document.getElementById('wave-bars');
+              const n = 80;
+              let html = '';
+              const playedRatio = 0.30;
+              for (let i = 0; i < n; i++) {
+                const h = 6 + Math.abs(Math.sin(i * 0.42) * 18) + Math.abs(Math.cos(i * 0.31) * 12);
+                const x = i * (400 / n);
+                const y = (48 - h) / 2;
+                const cls = i / n < playedRatio ? 'ss-waveform-bar played' : 'ss-waveform-bar';
+                html += `<rect class="${cls}" x="${x}" y="${y}" width="${400/n - 2}" height="${h}" rx="1"/>`;
+              }
+              g.innerHTML = html;
+            })();
+          </script>
+        </div>
+      </section>
+
+      <!-- =================== TEMPLATES : Dashboard =================== -->
+      <section class="ss-section" id="tpl-dashboard">
+        <h2 class="ss-section-title">Template · Dashboard</h2>
+        <p class="ss-section-desc">Vue projets. Sidebar gauche + grid projets + stats + actions rapides.</p>
+        <div class="ss-template tpl-dashboard">
+          <aside class="tpl-dashboard-sidebar">
+            <div class="ss-nav-brand" style="padding:0;border:none;margin:0">
+              <div class="ss-nav-brand-logo">S</div>
+              <div class="ss-nav-brand-text">SocialStudio</div>
+            </div>
+            <div class="ss-input-group"><iconify-icon icon="lucide:search"></iconify-icon><input placeholder="Rechercher"><kbd>⌘K</kbd></div>
+            <div>
+              <div class="ss-nav-title">Projets</div>
+              <a class="ss-nav-link active"><iconify-icon icon="lucide:folder"></iconify-icon>Deutsch Exam</a>
+              <a class="ss-nav-link"><iconify-icon icon="lucide:folder"></iconify-icon>Alter Ego</a>
+              <a class="ss-nav-link"><iconify-icon icon="lucide:folder"></iconify-icon>Wanda Land</a>
+              <a class="ss-nav-link"><iconify-icon icon="lucide:folder"></iconify-icon>Marque perso</a>
+              <a class="ss-nav-link"><iconify-icon icon="lucide:plus"></iconify-icon>Nouveau projet</a>
+            </div>
+            <div style="margin-top:auto">
+              <a class="ss-nav-link"><iconify-icon icon="lucide:image"></iconify-icon>Media library</a>
+              <a class="ss-nav-link"><iconify-icon icon="lucide:settings"></iconify-icon>Réglages</a>
+            </div>
+          </aside>
+          <div class="tpl-dashboard-main">
+            <div class="tpl-dashboard-header">
+              <div>
+                <h2 style="margin:0 0 4px;font-size:22px;font-weight:800">Deutsch Exam</h2>
+                <p class="text-sm text-muted" style="margin:0">Prépa examens Goethe / TELC / ÖSD · 3 briefs actifs</p>
+              </div>
+              <button class="ss-btn ss-btn-primary"><iconify-icon icon="lucide:plus"></iconify-icon>Nouveau brief</button>
+            </div>
+            <div class="ss-tabs" style="margin-bottom:var(--sp-4)">
+              <button class="ss-tab active">Briefs (3)</button>
+              <button class="ss-tab">Archives</button>
+              <button class="ss-tab">Statistiques</button>
+              <button class="ss-tab">Brand & Config</button>
+            </div>
+            <div class="tpl-project-grid">
+              <div class="tpl-project-card">
+                <div class="tpl-project-color"></div>
+                <h4>Bot IA 24/7</h4>
+                <div class="meta">6 sorties · $0.23</div>
+                <div style="margin-top:12px"><span class="ss-status success"><span class="ss-status-dot"></span>Livré</span></div>
+              </div>
+              <div class="tpl-project-card">
+                <div class="tpl-project-color" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9)"></div>
+                <h4>Sprint B1 rentrée</h4>
+                <div class="meta">4 sorties · en cours</div>
+                <div style="margin-top:12px"><span class="ss-status running"><span class="ss-status-dot"></span>Gate 3 · Motion</span></div>
+              </div>
+              <div class="tpl-project-card">
+                <div class="tpl-project-color" style="background:linear-gradient(135deg,#F97316,#C2410C)"></div>
+                <h4>Bourse Allemagne</h4>
+                <div class="meta">Draft · rien lancé</div>
+                <div style="margin-top:12px"><span class="ss-status pending"><span class="ss-status-dot"></span>Brief à finaliser</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== TEMPLATES : BriefCreator =================== -->
+      <section class="ss-section" id="tpl-brief">
+        <h2 class="ss-section-title">Template · Brief Creator</h2>
+        <p class="ss-section-desc">Formulaire pour créer un nouveau brief : intent + matrice plateformes × formats + paramètres + LLM overrides.</p>
+        <div class="ss-template tpl-briefcreator">
+          <div style="display:grid;grid-template-columns:1fr 320px;gap:var(--sp-6)">
+            <div class="flex flex-col gap-4">
+              <div>
+                <label class="ss-label">Intent</label>
+                <textarea class="ss-input" rows="3">Je veux annoncer aux étudiants B1 qu'un bot IA d'allemand est dispo 24/7 dans l'app.</textarea>
+              </div>
+
+              <div>
+                <label class="ss-label">Sorties attendues</label>
+                <div class="tpl-brief-matrix">
+                  <table>
+                    <thead><tr><th></th><th>Video</th><th>Slide</th><th>Image</th></tr></thead>
+                    <tbody>
+                      <tr><td>TikTok</td><td class="cell-checked"><span class="ss-checkbox checked" style="margin:0 auto"><iconify-icon icon="lucide:check"></iconify-icon></span><div class="text-sm text-muted font-mono">45s</div></td><td><span class="ss-checkbox" style="margin:0 auto"></span></td><td class="cell-checked"><span class="ss-checkbox checked" style="margin:0 auto"><iconify-icon icon="lucide:check"></iconify-icon></span></td></tr>
+                      <tr><td>LinkedIn</td><td><span class="ss-checkbox" style="margin:0 auto"></span></td><td class="cell-checked"><span class="ss-checkbox checked" style="margin:0 auto"><iconify-icon icon="lucide:check"></iconify-icon></span><div class="text-sm text-muted font-mono">8 sl.</div></td><td><span class="ss-checkbox" style="margin:0 auto"></span></td></tr>
+                      <tr><td>Facebook</td><td class="cell-checked"><span class="ss-checkbox checked" style="margin:0 auto"><iconify-icon icon="lucide:check"></iconify-icon></span><div class="text-sm text-muted font-mono">30s</div></td><td><span class="ss-checkbox" style="margin:0 auto"></span></td><td class="cell-checked"><span class="ss-checkbox checked" style="margin:0 auto"><iconify-icon icon="lucide:check"></iconify-icon></span></td></tr>
+                      <tr><td>WhatsApp</td><td><span class="ss-checkbox" style="margin:0 auto"></span></td><td><span class="ss-checkbox" style="margin:0 auto"></span></td><td class="cell-checked"><span class="ss-checkbox checked" style="margin:0 auto"><iconify-icon icon="lucide:check"></iconify-icon></span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)">
+                <div><label class="ss-label">Audience</label><input class="ss-input" value="Étudiants B1 Cameroun 18-25"></div>
+                <div><label class="ss-label">Ton</label><select class="ss-input ss-select"><option>Enjoué éducatif</option><option>Direct</option><option>Professionnel</option></select></div>
+                <div><label class="ss-label">Langue principale</label><select class="ss-input ss-select"><option>Français</option></select></div>
+                <div><label class="ss-label">Brand</label><select class="ss-input ss-select"><option>Deutsch Exam</option></select></div>
+              </div>
+            </div>
+
+            <aside class="ss-card" style="align-self:start">
+              <h4 class="ss-card-title">Estimations</h4>
+              <div class="mt-3"><dl class="ss-kv">
+                <dt>agents actifs</dt><dd>7</dd>
+                <dt>rounds moy.</dt><dd>2-3</dd>
+                <dt>coût LLM</dt><dd class="font-mono">~$0.21</dd>
+                <dt>coût TTS</dt><dd class="font-mono">~$0.02</dd>
+                <dt>total</dt><dd class="font-mono"><strong>~$0.23</strong></dd>
+                <dt>durée</dt><dd>~12 min</dd>
+              </dl></div>
+              <div class="ss-card-footer">
+                <span class="text-sm text-muted">Multi-agent conv.</span>
+                <div class="ss-switch on" data-switch></div>
+              </div>
+              <button class="ss-btn ss-btn-primary" style="width:100%;justify-content:center;margin-top:var(--sp-3)"><iconify-icon icon="lucide:play"></iconify-icon>Lancer le pipeline</button>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== TEMPLATES : GateMotion =================== -->
+      <section class="ss-section" id="tpl-motion">
+        <h2 class="ss-section-title">Template · Gate 3 · Motion plan</h2>
+        <p class="ss-section-desc">L'écran le plus complexe. Timeline DAW + preview vidéo + inspecteur scène + conversation agents.</p>
+        <div class="ss-template tpl-gatemotion">
+          <div class="tpl-gatemotion-header">
+            <div class="flex items-center gap-3">
+              <button class="ss-icon-btn"><iconify-icon icon="lucide:arrow-left"></iconify-icon></button>
+              <div>
+                <h3 style="margin:0;font-size:15px;font-weight:700">Bot IA 24/7 · TikTok 45s</h3>
+                <div class="text-sm text-muted">Motion plan · 9 scènes · Gate 3 / 5</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="ss-badge cyan">Multi-agent</span>
+              <button class="ss-btn ss-btn-ghost"><iconify-icon icon="lucide:messages-square"></iconify-icon>Conv. (5 rounds)</button>
+              <button class="ss-btn ss-btn-secondary">Rejeter</button>
+              <button class="ss-btn ss-btn-primary"><iconify-icon icon="lucide:check"></iconify-icon>Approuver</button>
+            </div>
+          </div>
+          <div class="tpl-gatemotion-body">
+            <div class="tpl-gatemotion-canvas">
+              <div class="tpl-gatemotion-preview">Phone preview</div>
+              <div class="ss-timeline">
+                <div class="ss-timeline-ruler">
+                  <div class="ss-timeline-tick">0</div><div class="ss-timeline-tick">10</div><div class="ss-timeline-tick">20</div><div class="ss-timeline-tick">30</div><div class="ss-timeline-tick">40</div>
+                </div>
+                <div class="ss-timeline-tracks">
+                  <div class="ss-timeline-track">
+                    <div class="ss-timeline-track-label">Scenes</div>
+                    <div class="ss-timeline-lane">
+                      <div class="ss-timeline-clip cyan" style="left:0%;width:11%">Hook</div>
+                      <div class="ss-timeline-clip cyan" style="left:11%;width:22%">Problème</div>
+                      <div class="ss-timeline-clip cyan" style="left:33%;width:22%">Solution</div>
+                      <div class="ss-timeline-clip cyan" style="left:55%;width:11%">Demo A</div>
+                      <div class="ss-timeline-clip cyan" style="left:66%;width:11%">Demo B</div>
+                      <div class="ss-timeline-clip cyan" style="left:77%;width:11%">CTA1</div>
+                      <div class="ss-timeline-clip cyan" style="left:88%;width:12%">Fin</div>
+                      <div class="ss-timeline-playhead" style="left:34%"></div>
+                    </div>
+                  </div>
+                  <div class="ss-timeline-track">
+                    <div class="ss-timeline-track-label">Voice</div>
+                    <div class="ss-timeline-lane">
+                      <div class="ss-timeline-clip orange" style="left:2%;width:20%">V1</div>
+                      <div class="ss-timeline-clip orange" style="left:24%;width:30%">V2</div>
+                      <div class="ss-timeline-clip orange" style="left:56%;width:26%">V3</div>
+                      <div class="ss-timeline-clip orange" style="left:84%;width:14%">V4</div>
+                    </div>
+                  </div>
+                  <div class="ss-timeline-track">
+                    <div class="ss-timeline-track-label">SFX</div>
+                    <div class="ss-timeline-lane">
+                      <div class="ss-timeline-clip info" style="left:11%;width:2%"></div>
+                      <div class="ss-timeline-clip info" style="left:33%;width:2%"></div>
+                      <div class="ss-timeline-clip success" style="left:66%;width:3%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <aside class="tpl-gatemotion-inspector">
+              <h4 style="margin:0 0 var(--sp-3);font-size:13px;font-weight:700">Scène 3 · Solution</h4>
+              <dl class="ss-kv">
+                <dt>template</dt><dd>solution-reveal</dd>
+                <dt>from → to</dt><dd class="font-mono">14.9 → 24.8</dd>
+                <dt>duration</dt><dd class="font-mono">9.9 s</dd>
+                <dt>music</dt><dd>afrobeat_98bpm</dd>
+              </dl>
+              <div style="margin-top:var(--sp-4)"><label class="ss-label">Titre affiché</label><input class="ss-input" value="Un bot IA 24h/24"></div>
+              <div style="margin-top:var(--sp-3)"><label class="ss-label">Animation d'entrée</label><select class="ss-input ss-select"><option>fade-slide-up</option><option>scale-bounce</option><option>typewriter</option></select></div>
+              <div style="margin-top:var(--sp-3)"><label class="ss-label">Zoom cinema</label><select class="ss-input ss-select"><option>push-in 1.3x</option><option>ken-burns 1.1x</option><option>none</option></select></div>
+              <div style="margin-top:var(--sp-4);display:flex;gap:var(--sp-2)">
+                <button class="ss-btn ss-btn-secondary ss-btn-sm" style="flex:1"><iconify-icon icon="lucide:rotate-ccw"></iconify-icon>Regen scène</button>
+                <button class="ss-btn ss-btn-primary ss-btn-sm" style="flex:1"><iconify-icon icon="lucide:check"></iconify-icon>Save</button>
+              </div>
+            </aside>
+          </div>
+          <div class="tpl-gatemotion-footer">
+            <div class="ss-stepper">
+              <div class="ss-step done"><span class="ss-step-num"><iconify-icon icon="lucide:check"></iconify-icon></span></div>
+              <div class="ss-step-sep"></div>
+              <div class="ss-step done"><span class="ss-step-num"><iconify-icon icon="lucide:check"></iconify-icon></span></div>
+              <div class="ss-step-sep"></div>
+              <div class="ss-step current"><span class="ss-step-num">3</span></div>
+              <div class="ss-step-sep"></div>
+              <div class="ss-step"><span class="ss-step-num">4</span></div>
+              <div class="ss-step-sep"></div>
+              <div class="ss-step"><span class="ss-step-num">5</span></div>
+            </div>
+            <div class="flex gap-2"><button class="ss-btn ss-btn-ghost"><iconify-icon icon="lucide:arrow-left"></iconify-icon>Gate 2</button><button class="ss-btn ss-btn-primary">Gate 4<iconify-icon icon="lucide:arrow-right"></iconify-icon></button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== TEMPLATES : MediaLibrary =================== -->
+      <section class="ss-section" id="tpl-media">
+        <h2 class="ss-section-title">Template · Media Library</h2>
+        <p class="ss-section-desc">Bibliothèque d'assets réutilisables. Filtres à gauche + grid searchable + preview player.</p>
+        <div class="ss-template tpl-medialib">
+          <aside class="tpl-medialib-filters">
+            <h4 style="margin:0 0 var(--sp-3);font-size:13px;font-weight:700">Filtres</h4>
+            <div><label class="ss-label">Type</label>
+              <div class="ss-segmented" style="width:100%">
+                <button class="active" style="flex:1">Music</button>
+                <button style="flex:1">SFX</button>
+                <button style="flex:1">Photos</button>
+              </div>
+            </div>
+            <div style="margin-top:var(--sp-3)"><label class="ss-label">Mood</label>
+              <div class="flex flex-col gap-2">
+                <label class="ss-check-label"><span class="ss-checkbox checked"><iconify-icon icon="lucide:check"></iconify-icon></span>Energetic</label>
+                <label class="ss-check-label"><span class="ss-checkbox"></span>Calm</label>
+                <label class="ss-check-label"><span class="ss-checkbox checked"><iconify-icon icon="lucide:check"></iconify-icon></span>Educational</label>
+                <label class="ss-check-label"><span class="ss-checkbox"></span>Dramatic</label>
+              </div>
+            </div>
+            <div style="margin-top:var(--sp-3)"><label class="ss-label">BPM</label>
+              <input type="range" class="ss-slider" min="60" max="160" value="98"><div class="text-sm text-muted font-mono mt-1">98 bpm</div>
+            </div>
+          </aside>
+          <div class="tpl-medialib-main">
+            <div class="tpl-medialib-toolbar">
+              <div class="ss-input-group" style="flex:1"><iconify-icon icon="lucide:search"></iconify-icon><input placeholder="Rechercher un asset..."></div>
+              <button class="ss-btn ss-btn-secondary"><iconify-icon icon="lucide:upload"></iconify-icon>Upload</button>
+              <button class="ss-btn ss-btn-primary"><iconify-icon icon="lucide:sparkles"></iconify-icon>Scout externe</button>
+            </div>
+            <div class="tpl-medialib-grid">
+              <div class="tpl-medialib-asset"><div class="tpl-medialib-asset-preview"><iconify-icon icon="lucide:music-2"></iconify-icon></div><div class="tpl-medialib-asset-info"><h5 class="tpl-medialib-asset-name">bed_educ_afrobeat</h5><div class="tpl-medialib-asset-meta">98 bpm · 0:45 · CC0</div></div></div>
+              <div class="tpl-medialib-asset"><div class="tpl-medialib-asset-preview"><iconify-icon icon="lucide:music-2"></iconify-icon></div><div class="tpl-medialib-asset-info"><h5 class="tpl-medialib-asset-name">hook_energetic_105</h5><div class="tpl-medialib-asset-meta">105 bpm · 0:12 · CC-BY</div></div></div>
+              <div class="tpl-medialib-asset"><div class="tpl-medialib-asset-preview"><iconify-icon icon="lucide:music-2"></iconify-icon></div><div class="tpl-medialib-asset-info"><h5 class="tpl-medialib-asset-name">calm_intro_pad</h5><div class="tpl-medialib-asset-meta">70 bpm · 0:20 · CC0</div></div></div>
+              <div class="tpl-medialib-asset"><div class="tpl-medialib-asset-preview"><iconify-icon icon="lucide:zap"></iconify-icon></div><div class="tpl-medialib-asset-info"><h5 class="tpl-medialib-asset-name">sfx_swoosh_soft</h5><div class="tpl-medialib-asset-meta">180ms · CC0</div></div></div>
+              <div class="tpl-medialib-asset"><div class="tpl-medialib-asset-preview"><iconify-icon icon="lucide:zap"></iconify-icon></div><div class="tpl-medialib-asset-info"><h5 class="tpl-medialib-asset-name">sfx_pop_bright</h5><div class="tpl-medialib-asset-meta">120ms · CC0</div></div></div>
+              <div class="tpl-medialib-asset"><div class="tpl-medialib-asset-preview"><iconify-icon icon="lucide:image"></iconify-icon></div><div class="tpl-medialib-asset-info"><h5 class="tpl-medialib-asset-name">student_focus_hoodie</h5><div class="tpl-medialib-asset-meta">1080×1920 · Unsplash</div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer style="text-align:center;padding-top:var(--sp-8);color:var(--c-text-muted);font-size:12px;border-top:1px solid var(--c-border-subtle);margin-top:var(--sp-8)">
+        SocialStudio Design System v0.1 · 2026 · Style « Studio noir dense »
+      </footer>
+    </main>
+  </div>
+
+  <!-- ================================ JS ================================ -->
+  <script>
+    // Theme toggle
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    });
+
+    // Sidebar nav active state (scroll-spy simple)
+    const navLinks = document.querySelectorAll('.ss-nav-link[href^="#"]');
+    const sections = Array.from(navLinks).map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    const setActive = () => {
+      let current = sections[0];
+      for (const s of sections) {
+        if (s.getBoundingClientRect().top < 100) current = s;
+      }
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+    };
+    document.addEventListener('scroll', setActive, { passive: true });
+
+    // Segmented control demo
+    document.querySelectorAll('.ss-segmented').forEach(seg => {
+      seg.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          seg.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+    });
+
+    // Switch toggle
+    document.querySelectorAll('[data-switch]').forEach(el => {
+      el.addEventListener('click', () => el.classList.toggle('on'));
+    });
+    // Checkbox toggle
+    document.querySelectorAll('[data-check]').forEach(el => {
+      el.addEventListener('click', () => {
+        el.classList.toggle('checked');
+        el.innerHTML = el.classList.contains('checked') ? '<iconify-icon icon="lucide:check"></iconify-icon>' : '';
+      });
+    });
+    // Radio (grouped by name would be needed for real - here just visual)
+    document.querySelectorAll('[data-radio]').forEach(el => {
+      el.addEventListener('click', () => {
+        // simple toggle for demo
+        el.classList.toggle('checked');
+      });
+    });
+
+    // Slider live value
+    const pace = document.getElementById('paceSlider');
+    const paceVal = document.getElementById('paceVal');
+    if (pace) pace.addEventListener('input', () => { paceVal.textContent = parseFloat(pace.value).toFixed(1) + '×'; });
+  </script>
+</body>
+</html>
